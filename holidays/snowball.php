@@ -17,7 +17,7 @@ function snowball_getmoduleinfo(): array
 {
     return [
         'name' => 'Snowball in the gardens (timelocked)',
-        'version' => '2.0',
+        'version' => '2.0.1',
         'author' => '`LShinobiIceSlayer`0, rewritten by `2Oliver Brendel',
         'category' => 'Holidays|Christmas',
         'download' => '',
