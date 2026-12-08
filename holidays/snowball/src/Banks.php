@@ -112,8 +112,8 @@ final class Banks
         }
         $rows = Database::getDoctrineConnection()->fetchAllAssociative(
             'SELECT acctid, name FROM ' . Database::prefix('accounts')
-            . ' WHERE loggedin = 1 AND acctid <> :me ORDER BY login',
-            ['me' => (int) $session['user']['acctid']]
+            . ' WHERE loggedin = 1 AND laston > :since AND acctid <> :me ORDER BY login',
+            ['since' => self::onlineSince(), 'me' => (int) $session['user']['acctid']]
         );
         if ($rows === []) {
             \output(Texts::NOBODY);
@@ -156,8 +156,8 @@ final class Banks
         }
         $target = Database::getDoctrineConnection()->fetchAssociative(
             'SELECT acctid, name, level FROM ' . Database::prefix('accounts')
-            . ' WHERE acctid = :id AND loggedin = 1 AND acctid <> :me',
-            ['id' => (int) \httppost('target'), 'me' => (int) $session['user']['acctid']]
+            . ' WHERE acctid = :id AND loggedin = 1 AND laston > :since AND acctid <> :me',
+            ['id' => (int) \httppost('target'), 'since' => self::onlineSince(), 'me' => (int) $session['user']['acctid']]
         );
         if (!$target) {
             \output(Texts::GONE);
@@ -204,6 +204,15 @@ final class Banks
     }
 
     // Helpers.
+
+    /**
+     * Players count as online while they were active within the login timeout:
+     * the loggedin flag stays set for those who just close the browser.
+     */
+    private static function onlineSince(): string
+    {
+        return date('Y-m-d H:i:s', time() - (int) \getsetting('LOGINTIMEOUT', 900));
+    }
 
     private function limit(): int
     {
