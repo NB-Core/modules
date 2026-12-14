@@ -181,7 +181,11 @@ function lunarnewyear_runevent($type){
 					"wearoff"=>"The flames begin to disappear.",
 					"minioncount"=>$session['user']['level'],
 					"mingoodguydamage"=>1,
-					"maxgoodguydamage"=>log($session['user']['dragonkills']+exp(1))^2+log($session['user']['level']),
+					// ^ is XOR, not a power, and + binds tighter: this is
+					// log(dk + e) XOR (2 + log(level)), as it has always played.
+					// The casts keep those numbers and drop the PHP 8.1+
+					// deprecation for a float in a bitwise operation.
+					"maxgoodguydamage"=>(int) log($session['user']['dragonkills']+exp(1)) ^ (int) (2+log($session['user']['level'])),
 					"effectmsg"=>"Flames surround you, dealing {damage} damage.",
 					"effectnodmgmsg"=>"Jumping high, you are able to clear the fire.",
 					"activate"=>"roundstart",
