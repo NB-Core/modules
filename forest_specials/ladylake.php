@@ -286,7 +286,7 @@ function ladylake_runevent($type)
 						output("Stare no longer upon my waters, you horrid thing.`3\".`n");
 						output("`3She vanishes into the depths of the water and a swarm of biting faeries ");
 						output("rush out of the trees to chase you away!`n");
-						$dkb = (int) log($session['user']['dragonkills']^2);
+						$dkb = (int) log($session['user']['dragonkills'] + 1);
 						apply_buff('faeries', array(
 									"startmsg"=>"`n`^You are surrounded by a swarm of angry faeries!`n`n",
 									"name"=>"`%Biting Faerie Swarm",
