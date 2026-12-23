@@ -8,13 +8,15 @@
 function stpatsday_getmoduleinfo(){
 	$info = array(
 		"name"=>"St. Patrick's Day Leprechaun",
-		"version"=>"1.0",
+		"version"=>"1.1",
 		"author"=>"`2Robert - `4Talisman",
 		"category"=>"Forest Specials",
 		"download"=>"http://dragonprime.net/index.php?module=Downloads;sa=dlview;id=1212",
 		"settings"=>array(
 		"St. Patrick's Day Leprechaun,title",
-		"repeat"=>"Number of times to find,int|1",
+		"repeat"=>"Number of times to find per year,int|1",
+		"daysbefore"=>"Days before March 17 the Leprechaun appears,int|7",
+		"daysafter"=>"Days after March 17 he is still around,int|7",
 		"minpot"=>"Minimum reward,int|950",
 		"maxpot"=>"Maximum reward,int|2900",
 		"mingems"=>"Minimum gem reward,int|2",
@@ -25,15 +27,32 @@ function stpatsday_getmoduleinfo(){
 		"prefs"=>array(
 		"St. Patrick's Day Leprechaun User Prefs, title",
 		"stage"=>"Stage of Quest,int|0",
-		"done"=>"Number of times completed,int|0",
+		"done"=>"Number of times completed this year,int|0",
+		"season"=>"Year the quest progress belongs to,int|0",
 		)
 	);
 	return $info;
 }
 
 function stpatsday_install(){
-	module_addeventhook("forest", "return 100;");
+	module_addeventhook("forest", "require_once('modules/stpatsday.php'); return stpatsday_chance();");
 	return true;
+}
+
+/** Whether today is within the days around St. Patrick's Day (server time). */
+function stpatsday_inseason(?int $now = null): bool
+{
+	$now = $now ?? time();
+	$before = max(0, (int) get_module_setting("daysbefore", "stpatsday"));
+	$after = max(0, (int) get_module_setting("daysafter", "stpatsday"));
+	$year = (int) date("Y", $now);
+	return $now >= mktime(0, 0, 0, 3, 17 - $before, $year)
+		&& $now < mktime(0, 0, 0, 3, 17 + $after + 1, $year);
+}
+
+function stpatsday_chance(): int
+{
+	return stpatsday_inseason() ? 100 : 0;
 }
 
 function stpatsday_uninstall(){
@@ -45,18 +64,31 @@ function stpatsday_runevent($type)
 	global $session;
 	$session['user']['specialinc'] = "module:stpatsday";
 	$from = "forest.php?";
-	$stage = get_module_pref("stage");
-	
+	// The quest starts afresh every year: nobody finds a pot from a meeting long ago.
+	$year = (int) date("Y");
+	if ((int) get_module_pref("season") !== $year) {
+		set_module_pref("season", $year);
+		set_module_pref("stage", 0);
+		set_module_pref("done", 0);
+	}
+	$stage = (int) get_module_pref("stage");
+	$finished = (int) get_module_pref("done") >= (int) get_module_setting("repeat");
+
 	switch(httpget('op')){
 
 	case "":
-		switch(e_rand(1,8)){
+		// Out of season only a glimpse of him, should the event still come up.
+		switch(stpatsday_inseason() ? e_rand(1,8) : 8){
 			case 1: case 2: case 3: case 5: case 6: case 7:
-				if (($stage < 2) && (get_module_setting("repeat") > get_module_pref("done"))){
+				if ($stage < 2 && !$finished){
 				addnav("the Pot o Gold");
 				addnav("Return to forest","forest.php");
 				}
-				if ($stage == 0) {
+				if ($finished) {
+					output("`n`n`2 You take a well traveled path and hear some odd noises.  Thinking you might encounter the `@Leprechaun `2again, you look around.`n`n");
+					output(" After a brief and fruitless search, you give up and return to the forest.");
+					$session['user']['specialinc'] = "";
+				}else if ($stage == 0) {
 					output("`n`n`2As you travel down a path, you stumble upon a `@young Leprechaun. ");
 					output("`2He is feverishly looking upon the ground, seemingly searching for something.");
 					output("`n`n`@The Leprechaun `2glances up at your approach, and says rather sadly,");
@@ -70,21 +102,15 @@ function stpatsday_runevent($type)
 					output("`n`n`2 You come upon a Grassy Field. ");
 			    	output("`n`n`2 While walking towards a shade tree to take a nap, you notice something under a shrub. ");
 			    	output("`n`n Getting closer, you clearly see it is a `^Pot o' Gold `2, the one the young Leprechaun has lost. ");
-			    	output("`n`n`& You must now return the `^Pot o' Gold &to the young Leprechaun in order to complete your quest! ");
+			    	output("`n`n`& You must now return the `^Pot o' Gold `&to the young Leprechaun in order to complete your quest! ");
 					set_module_pref("stage",2);
 					$session['user']['specialinc'] = "";
 			
-				}else if ($stage == 2) {
+				}else{
 					output("`n`n`2 As you travel down a path, you encounter the young `@Leprechaun`2, who is quick to ask about his lost `^Pot o' Gold!`2");
 					output("`n`n`2As you hand it to the `@Leprechaun, `2he says \"`6I promised to grant you a wish, so within me powers is the gift of gold or gem.  For what do you wish?\"");
 					addnav("Gold", $from . "op=wish&choice=gold");
 					addnav("Gems", $from . "op=wish&choice=gems");
-					set_module_pref("stage",3);
-					
-				}else{
-					output("`n`n`2 You take a well traveled path and hear some odd noises.  Thinking you might encounter the `@Leprechaun `2again, you look around.`n`n");
-					output(" After a brief and fruitless search, you give up and return to the forest.");
-					$session['user']['specialinc'] = "";
 				}
 				break;
 				
@@ -98,6 +124,10 @@ function stpatsday_runevent($type)
 		}
 	break;
  		case "wish":
+			if ($stage != 2 || $finished) {
+				$session['user']['specialinc'] = "";
+				break;
+			}
 			$name=$session['user']['name'];
  			switch(e_rand(1,6)){
 			 	case 1: case 6:
@@ -141,6 +171,8 @@ function stpatsday_runevent($type)
 			$done = get_module_pref("done");
 			$done++;
 			set_module_pref("done",$done);
+			// Back to the start: he can lose his pot again, if "repeat" allows it.
+			set_module_pref("stage",0);
 
 			addnav("(R) Return to forest","forest.php");
 			$session['user']['specialinc'] = "";
