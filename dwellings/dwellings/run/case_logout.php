@@ -72,10 +72,16 @@
             );
         }
 
-			invalidatedatacache("charlisthomepage");
-			invalidatedatacache("list.php-warsonline");
 			invalidatedatacache("dwellings-sleepers-$dwid");
-			modulehook("player-logout");
+			if (method_exists('\\Lotgd\\Accounts','logOut')) {
+				// The online lists, presence and the player-logout hook.
+				\Lotgd\Accounts::logOut((int)$session['user']['acctid']);
+			} else {
+				// The home page keeps one list per mode: charlisthomepage-...
+				massinvalidate("charlisthomepage");
+				invalidatedatacache("list.php-warsonline");
+				modulehook("player-logout");
+			}
 		}
 		$session = array();
 		redirect("index.php");

@@ -6,7 +6,7 @@ function inncoupons_getmoduleinfo(){
 	$info = array(
 		"name"=>"Inn Coupons",
 		"author"=>"Eric Stevens",
-		"version"=>"1.01",
+		"version"=>"1.02",
 		"category"=>"Lodge",
 		"download"=>"core_module",
 		"settings"=>array(
@@ -89,6 +89,10 @@ function inncoupons_run(){
 		$num = get_module_pref("availablestays");
 		$num--;
 		set_module_pref("availablestays", $num);
+		// The online lists, presence and the player-logout hook, as for any logout.
+		if (method_exists('\\Lotgd\\Accounts','logOut')) {
+			\Lotgd\Accounts::logOut((int)$session['user']['acctid']);
+		}
 		$session['user']['loggedin'] = 0;
 		$session['user']['location']=$iname;
 		$session['user']['boughtroomtoday'] = 1;
