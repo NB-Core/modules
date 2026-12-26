@@ -6,7 +6,7 @@ function inncoupons_getmoduleinfo(){
 	$info = array(
 		"name"=>"Inn Coupons",
 		"author"=>"Eric Stevens",
-		"version"=>"1.0",
+		"version"=>"1.01",
 		"category"=>"Lodge",
 		"download"=>"core_module",
 		"settings"=>array(
@@ -93,6 +93,8 @@ function inncoupons_run(){
 		$session['user']['location']=$iname;
 		$session['user']['boughtroomtoday'] = 1;
 		$session['user']['restorepage']="inn.php?op=strolldown";
+		// The login returns the player there only if the link is stored.
+		$session['allowednavs']=array($session['user']['restorepage']=>true);
 		saveuser();
 		$session=array();
 		redirect("index.php");
