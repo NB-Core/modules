@@ -567,6 +567,16 @@ function inject_item($injection, $exclude=false) {
 	// Borrowed basic idea from lotgd code. lib/http.php -> function: postparse();
 	$sql = ""; $keys = ""; $vals = ""; $i = 0;
 
+	// The keys go into the statement as column names and come from the posted form:
+	// only the item table's own columns may pass. httpallpost() escapes values, not keys.
+	$columns = [
+		'itemid', 'class', 'name', 'description', 'gold', 'gems', 'weight', 'droppable', 'level',
+		'dragonkills', 'buffid', 'charges', 'link', 'hide', 'customvalue', 'execvalue', 'exectext',
+		'noeffecttext', 'activationhook', 'findchance', 'loosechance', 'dkloosechance', 'sellable',
+		'buyable', 'uniqueforserver', 'uniqueforplayer', 'equippable', 'equipwhere',
+	];
+	$injection = array_filter(array_intersect_key($injection, array_flip($columns)), 'is_scalar');
+
 	// Normalize known numeric columns so strict SQL mode does not fail on
 	// legacy empty-string input values. Do not populate missing fields here;
 	// leave omitted columns to the database/default application logic.
