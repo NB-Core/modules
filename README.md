@@ -94,7 +94,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **showmuted** – grotto overview for moderators of all temp-muted players, their remaining days and who muted them, with a staff discussion chat (requires `mutemod`).
 - **staffdp** – megauser grotto tool that gives a chosen number of donation points, with a system mail, to every staff account that has a `stafflist` description.
 - **stafflist** – public Staff List linked from villages and the About page, sorted by rank with descriptions and online status, plus separate translator and inactive lists (requires `userstatus`; give staff a rank above 0 and a description in their prefs).
-- **statistics** – counts daily weapon, armor, drink and kitchen purchases and lets megausers browse the totals by year, month and day in the grotto.
+- **statistics** – counts daily weapon, armor (including `wayofthehero`), drink and kitchen purchases and lets megausers browse the totals by year, month and day in the grotto.
 - **suspendannounce** – while active, shows a large "server will be suspended shortly, please log out" warning with a set reason on every page.
 - **toolstrans** – megauser grotto overview of how many translation rows each current translator has written, per language or in total.
 - **unclean** – logs comments that trip the bad-word filter: recent ones appear in the bad-word editor, and moderators see each player's filter-trip count and last filtered comment in the bio.
@@ -136,7 +136,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **flawlessboost** – each flawless win in a row makes the next forest enemies 15% stronger in attack and defense (compounding) until the player takes damage again.
 - **flawlesspause** – after 3 to 5 flawless forest wins in a row, the next fight gives no bonus turn for a flawless victory and the streak resets.
 - **forest_scaling** – weakens forest enemies (attack, defense and hitpoints) by 30% for players above 999 dragon kills, sliding to 50% at 1600 and more.
-- **forestmod_new** – adds a Quick Fight nav block in the forest: an instant complete heal for gold and links that fight until the end (slumber, seek out, thrillseek).
+- **forestmod_new** – adds a Quick Fight nav block in the forest: an instant complete heal for gold and links that fight until the end (slumber, seek out, thrillseek, and suicide if the game settings `suicide` and `suicidedk` allow it; the module's own settings of these names have no effect).
 - **healer_buffremoval** – healer can remove negative buffs. After a cure the player is sent back to where they came from (e.g. the village) instead of always the forest.
 - **outhouse** – the Gnomish Outhouse in the forest, once a day: a paid private or free public toilet; washing your hands may refund gold or give a gem, skipping it can cost gold and a news mention.
 - **penguin** – from level 7 the Penguin Overlord can be fought once per dragon kill for experience, gold and gems, with kill counts in bios, a Hall of Fame list and a statue (copy `penguinoverlord/` for its high-DK AI).
@@ -338,7 +338,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **adminpvp** – makes the accounts listed in its settings (comma-separated account IDs) unattackable in PvP and also blocks attacks on accounts sharing your unique ID (alts). Other modules can switch it off via the `adminpvp-allow-execution` hook.
 - **halloween** – timed PvP event (default October 29 to November 2): players get at least 30 PvP fights at each new day, the target list covers all locations, one attack in ten turns into a monster in disguise, `adminpvp` and `pvpbalance` are switched off, a `Halloween` loot category is added and villages show a countdown (requires `datemanager`).
 - **pumpkin** – Halloween pumpkin hunt with falling-pumpkin animation (requires `inventory` and `datemanager`). The hunt itself runs on October 31 and November 1, fixed in the code; the holders of the pumpkin get their donation points when a superuser gives them on the module's page. Copy the `pumpkin/` folder (script and images) along with the module.
-- **pvpavatars** – shows the opponent's avatar picture above a PvP fight (requires `avatar`, not part of this repository yet).
+- **pvpavatars** – shows the opponent's avatar picture above a PvP fight (requires `avatar`, not part of this repository yet). As shipped no picture appears: the code expects a setting `restrictsize` that the module does not declare.
 - **pvpbalance** – marks PvP targets as not attackable when their dragon kills are too far from the attacker's: by default more than 5 (or 15%, if larger) below; an upper limit can be switched on in the settings. Other modules can switch it off via the `pvpbalance-allow-execution` hook.
 - **pvpquotes** – players enter `;`-separated quotes in their preferences; an attacker who loses a PvP fight hears one of the opponent's quotes.
 - **serverbalance** – collects balancing statistics on every dragon kill (a running average of age and gold per dragon kill count, and how many players reached it) and shows them in the superuser grotto.
