@@ -105,6 +105,9 @@ function mailfrompetition_run(){
 			// A petition can come from a visitor: nothing of it may reach the page as HTML.
 			$charset=getsetting('charset','UTF-8');
 			rawoutput("<form action='runmodule.php?module=mailfrompetition&op=send&petition=$id' method='POST'>");
+			if (method_exists(\Lotgd\Forms::class, 'postButton')) {
+				rawoutput(\Lotgd\Forms::csrfField());
+			}
 			addnav("","runmodule.php?module=mailfrompetition&op=send&petition=$id");
 			output("`2From: %s (%s)`0`n",$adminname,$adminmail);
 			output("`2To: %s(%s)`n",$emailname,$email);
@@ -124,6 +127,11 @@ function mailfrompetition_run(){
 			output("`n`n`\$Note: All email who are sent from here go CC to %s!",$adminmail);
 			break;
 		case "send":
+			// Sends only what was posted from the form above; cores before that helper have no token.
+			if (method_exists(\Lotgd\Forms::class, 'postButton') && \Lotgd\Forms::isUnverifiedRequest()) {
+				output("`4Nothing was sent: please use the form on this page.`0`n");
+				break;
+			}
 			$to=httppost('email');
 			$toname=httppost('emailname');
 			$subject=stripslashes(httppost('subject'));
