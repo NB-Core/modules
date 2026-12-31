@@ -2,6 +2,7 @@
 
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
+use Lotgd\Forms;
 use Lotgd\MySQL\Database;
 
 // Itemhandler by Christian Rutsch (c) 2005
@@ -396,8 +397,13 @@ function show_inventory($user = 0) {
                                 output_notl("&nbsp;",true);
                         rawoutput("</td><td align='center'>");
                         if(($user == $session['user']['acctid'] && $item['droppable'] && get_module_setting("droppable", "inventory")) || ($session['user']['superuser'] & SU_EDIT_USERS)) {
-                                rawoutput("[&nbsp;<a href='runmodule.php?module=inventory&login=$login&user=$user&op=dropitem&id=".$item['itemid']."&return=$ret'>$drop</a>&nbsp;]");
-                                addnav("", "runmodule.php?module=inventory&login=$login&user=$user&op=dropitem&id=".$item['itemid']."&return=$ret");
+                                $dropurl = "runmodule.php?module=inventory&login=".rawurlencode((string) $login)."&user=".(int) $user."&op=dropitem&id=".(int) $item['itemid']."&return=$ret";
+                                // Dropping changes the inventory, so it is a posted form with a token; older cores have no such button.
+                                if (method_exists(Forms::class, 'postButton'))
+                                        rawoutput(Forms::postButton($dropurl, $drop));
+                                else
+                                        rawoutput("[&nbsp;<a href='$dropurl'>$drop</a>&nbsp;]");
+                                addnav("", $dropurl);
                         }
                         rawoutput("</td></tr><tr class='".($i%2?"trlight":"trdark")."'><td colspan=6");
                         output("`7`i%s`i`0", translate_inline($item['description']));
