@@ -172,6 +172,9 @@ function blocker_dohook($hookname, $args){
 }
 
 function blocker_run(){
+	// Reachable by a typed URL (override_forced_nav), so the page checks for itself.
+	require_once("lib/su_access.php");
+	check_su_access(SU_MEGAUSER);
 	require("modules/blocker/run.php");
 }
 

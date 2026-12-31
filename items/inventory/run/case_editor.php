@@ -1,4 +1,11 @@
 <?php
+	// The module overrides forced navigation (its inventory window), so this page is
+	// reachable by a typed URL. Same condition as the link in dohook/hook_superuser.php.
+	global $session;
+	if (!($session['user']['superuser'] & SU_EDIT_USERS) && !get_module_pref("is_itemeditor", "inventory")) {
+		require_once("lib/su_access.php");
+		check_su_access(SU_EDIT_USERS);
+	}
 	page_header("Item Editor");
 	require_once("lib/superusernav.php");
 	superusernav();

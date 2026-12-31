@@ -43,6 +43,9 @@ function multichecker_dohook($hookname, $args){
 
 function multichecker_run(){
 	global $session;
+	// Reachable by a typed URL (override_forced_nav), so the page checks for itself.
+	require_once("lib/su_access.php");
+	check_su_access(SU_MEGAUSER);
 	$op = httpget('op');
 	$oldop=httpget('oldop');
 	$conn=\Lotgd\MySQL\Database::getDoctrineConnection();
