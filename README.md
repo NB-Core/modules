@@ -152,7 +152,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **dragonbuffercizer** – tunes the green dragon fight with an optional fire-breathing damage buff (worded as Orochimaru's snake arms) and stats weighted between core values, a player doppelganger and a dragon-kill formula (by default only the core values, varied by up to 5%).
 - **druid** – a druid offers a broth with random effects: forest fights, gems, charm, experience or a max hitpoint, or lost hitpoints, charm, max hitpoints or a turn; refusing has smaller random effects.
 - **elessasfall** – forest event: an elven maiden bathing at a waterfall; watching, talking, provoking or fleeing can give charm and hitpoints, cause debuffs, or end with an elf destroying the player's weapon or armor.
-- **erosennin** – forest event with Ero-Sennin peeping at a bath house: disturbing him or peeking along gives buffs, a favor he counts, or a beating (copy `erosennin/`).
+- **erosennin** – forest event with Ero-Sennin peeping at a bath house: disturbing him or peeking along gives buffs, a favor he counts, or a beating (requires `addimages`; copy `erosennin/`).
 - **evil_punishers** – empty since its logic moved into `punishers` (the Hunter-nin patrols); it can be uninstalled. It only forwards an already running event to `punishers`.
 - **ferryman** – pay (or dodge) a ferryman's fare to cross a river, with random outcomes from a defense buff, gold, gems or a forest fight to going overboard, a fight with him or death with favor.
 - **findgem** – forest and travel event in which the player simply finds a gem.
@@ -183,10 +183,10 @@ Below is a short description for every module. Some modules rely on others; depe
 - **thieves** – Lonestrider's band ambushes gem-carrying players (likelier with more gems), who pay a share, try a distraction or fight; losing costs gems and maybe `jeweler` jewelry (its picture is not included; an optional `thieves/thieves.jpg` is shown if present).
 - **treasure** – rare cliff climb to a chest that opens with a matching coloured key for charm, a defense buff, elixirs, a gold nugget or death; the gray key is used up without effect (requires `inventory`; create the key and reward items).
 - **vampirelord** – forest and travel event: give permanent max hitpoints to the Vampire Lord for a temporary attack or defense boost, or for gold and gems (images are shown through `addimages` if it is active; copy `vampirelord/`).
-- **vampirelord_bride** – forest event in which the bride of the Vampire Lord stops the player: those bearing the curse seal can get items, gold or a kiss, others may have to fight her (requires `vampirelord`; uses `inventory` and, for pictures, `addimages`).
+- **vampirelord_bride** – forest event in which the bride of the Vampire Lord stops the player: those bearing the curse seal can get items, gold or a kiss, others may have to fight her (requires `vampirelord` and `alignment`; uses `inventory` and, for pictures, `addimages`).
 - **villain** – a random staff member, as an evil overlord, kidnaps the player, who escapes, blows up the lair for experience, is rescued at a cost or dies (account IDs listed in the `excluded` setting, empty by default, never get it).
 - **waterfall** – a trail to a waterfall: walking the ledge may find gems, cost hitpoints and gold, or kill; drinking may heal, give a permanent max hitpoint or cost a forest fight.
-- **wedgieman** – forest event with the Wedgie Man: depending on attribute tests and chance the player wins experience, gold, gems or an inventory item, or loses hitpoints, gold or a forest fight.
+- **wedgieman** – forest event with the Wedgie Man: depending on attribute tests and chance the player wins experience, gold, gems or an inventory item, or loses hitpoints, gold or a forest fight (requires `inventory`).
 - **zombie** – zombie infection that PvP winners catch from infected victims; a figure in the gypsy tent sells a cure and the next new day or a dragon kill clears it. The new day takes the cure price in any case, even below zero. The forest event that starts an infection is registered with chance 0, so as shipped it never appears.
 
 ### Gardens
