@@ -166,7 +166,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **ladylake** – the Lady of the Lake's pool, where reflecting shifts charm and tossing a coin (costing a forest fight) brings a gem, an attack buff, biting faeries or, with `thieves`, a gem-stealing elf.
 - **mrblack** – forest encounter with a black rat, the white rat's companion, with the same kind of choices and rewards; players who once kicked the white rat must fight him (requires `ladyerwin`).
 - **ninjamerchant** – forest event: a wandering dealer who sells and buys `inventory` items, a limited number of times per day (copy `ninjamerchant/`; needs `inventory`).
-- **ninjamerchantstore** – village shop of the ninja merchant with `inventory` items and daily special offers (in Sunagakure by default); the file here is identical to `village_modules/ninjamerchantstore.php`, so copy only one (copy `ninjamerchantstore/`; needs `inventory`).
+- **ninjamerchantstore** – village shop of the ninja merchant with `inventory` items and daily special offers (in Sunagakure by default); the file here is identical to `village_modules/ninjamerchantstore.php`, so copy only one (copy the `ninjamerchant/` folder with it; needs `inventory`).
 - **penguinlady** – after Darkmaster Pengu complains in the village about penguins stealing his threads, the player meets them in the forest that day and can fight them for a large gold reward or risk a bribe.
 - **potionpeddler** – a forest peddler sells potions for gems that permanently raise or lower max hitpoints; stronger brews require surplus hitpoints and can kill, and the glowing and rainbow potions are only stocked on some days.
 - **punishers** – forest patrols that stop players by alignment (ANBU stop evil ones, Hunter-nin around the villages of the `evilvillages` setting stop good ones): flee, bribe, talk or fight, with loss of experience and gold on defeat (requires `alignment`; copy `punishers/`).
@@ -179,9 +179,9 @@ Below is a short description for every module. Some modules rely on others; depe
 - **stpatsday** – St. Patrick's Day quest over several forest visits: find a young leprechaun's lost Pot o' Gold and return it for a gold or gem wish, though he may run off and leave a smaller sum.
 - **stumble** – the player trips chasing a bunny and loses a share of max hitpoints (25% by default), possibly dying, but finds a configurable number of gems.
 - **tatmonster** – fight against Cerberus, which gets weaker the more tattoos the player has (grace tattoos for low dragon kills); fleeing costs charm, winning gives experience, losing costs gold, experience and maybe charm (requires `petra`).
-- **thegrinch** – Christmas season forest challenge (dates are settings): twelve fights of rising difficulty against the Grinch and his elves, limited per day, with inventory loot and a hall of fame (copy `thegrinch/`; creatures of the configured categories must exist).
+- **thegrinch** – Christmas season forest challenge (dates are settings): twelve fights of rising difficulty against the Grinch and his elves, limited per day, with inventory loot and a hall of fame (copy `thegrinch/`; if a configured creature category is empty, a stand-in beast fights).
 - **thieves** – Lonestrider's band ambushes gem-carrying players (likelier with more gems), who pay a share, try a distraction or fight; losing costs gems and maybe `jeweler` jewelry (its picture is not included; an optional `thieves/thieves.jpg` is shown if present).
-- **treasure** – rare cliff climb to a chest that opens with a matching coloured key for charm, a defense buff, elixirs, talismans, gold nuggets or death (requires `inventory`; create the key and reward items).
+- **treasure** – rare cliff climb to a chest that opens with a matching coloured key for charm, a defense buff, elixirs, a gold nugget or death; the gray key is used up without effect (requires `inventory`; create the key and reward items).
 - **vampirelord** – forest and travel event: give permanent max hitpoints to the Vampire Lord for a temporary attack or defense boost, or for gold and gems (images are shown through `addimages` if it is active; copy `vampirelord/`).
 - **vampirelord_bride** – forest event in which the bride of the Vampire Lord stops the player: those bearing the curse seal can get items, gold or a kiss, others may have to fight her (requires `vampirelord`; uses `inventory` and, for pictures, `addimages`).
 - **villain** – a random staff member, as an evil overlord, kidnaps the player, who escapes, blows up the lair for experience, is rescued at a cost or dies (account IDs listed in the `excluded` setting, empty by default, never get it).
@@ -352,7 +352,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **dagquests** – framework that adds "Ask About Special Bounties" to Dag Durnick's table in the inn and tracks the player's reputation with Dag for the `dag*` quest modules (requires `dag`).
 
 ### Systems
-- **alignment** – track and display player alignment and demeanor values that change via PvP, mounts, and creature settings.
+- **alignment** – track and display player alignment and demeanor values that change via PvP and mounts. The creature settings have no effect: no hook runs their code.
 - **alignmentbasedweapon** – forest and travel event and a gardens shrine where a character may gain a special weapon matching their alignment (requires `alignment`).
 - **circulum** – "Circulum Vitae" rebirth: from 150 dragon kills (default) a secret cave lets a character start over with the fields an administrator chose kept, in exchange for a lasting boon offered by add-on modules (copy `circulum/`).
 - **circulum_hof** – Hall of Fame list of Circulum Vitae rebirths (requires `circulum`).
@@ -384,14 +384,14 @@ Below is a short description for every module. Some modules rely on others; depe
 - **azrael** – Halloween trick-or-treat village event with a ghost-costumed child; treating him to a gold piece grants an attack buff, while ignoring him or asking for a trick risks charm, hitpoints, gold and gems.
 - **beach** – Beach Resort location reached from the village gates, with its own chat, an optional picture (`beach/beach.jpg`, not included), random beach events and a hook for add-ons such as `beach_mermaid` and `beach_sandcastle`.
 - **beach_mermaid** – Mermaid's Rock at the beach, where players throw gems into the sea (limited per day) for random rewards such as forest fights, gold, gems, charm, max hitpoints or a defense buff (requires `beach`).
-- **beach_sandcastle** – sandcastle contest at the beach: pay gold to build for a chance at prize money and a displayed winning castle, or trample castles for a gem, a mean title or a beating (requires `beach`).
+- **beach_sandcastle** – sandcastle contest at the beach: pay gold to build for a chance at prize money and a displayed winning castle, or trample castles for a gem or a beating, and very rarely a mean title (only with `alignment`) (requires `beach`).
 - **beggar** – village event where an old beggar asks for alms; giving a coin, a gem or all your gold leads to charm, gem or news outcomes, and shifts alignment when `alignment` is active.
-- **beggarslane** – a village lane where players can beg or give alms: a limited number of times per day a donor hands gold to the last beggar who posted there (credited directly, with a system mail) and may gain charm.
+- **beggarslane** – a village lane where players can beg or give alms: a limited number of times per day a donor gives gold and may gain charm; only about one time in five does the last beggar who posted there receive it (credited directly, with a system mail), otherwise it is lost.
 - **calletrader** – Vernon's trade stall for buying and selling calle shells for gems and caravan tickets to the ghost and ice towns (offers nothing unless `highcity`, `caravan` or `icecaravan` is active).
 - **cityamwayr** – adds the city of Amwayr (name is a setting) with its own travel links, an optional minimum dragon kill count with exempt account IDs, a forest that is closed by default and city-specific PvP handling (requires `cities`).
 - **clanleadersecretroom** – two private chat rooms, reachable from the gypsy tent, where clan leaders and founders can talk among themselves.
 - **costumeshop** – Haunter's Lodge (optionally Christmas-themed) that rents costumes replacing a player's custom title, weapon and armor names for a few game days (closed by default; switch it open in the settings).
-- **crimsonleaf** – monthly PvP contest over a unique Crimson Leaf Clover handed out by the gypsy; in the final week its holder is always attackable, and whoever holds it at month end wins (requires `inventory`; must be re-activated each month).
+- **crimsonleaf** – monthly PvP contest over a unique Crimson Leaf Clover handed out by the gypsy; in the final week players in the holder's town can attack the holder directly if the holder is dead or has more dragon kills than they have, and whoever holds it at month end wins (requires `inventory`; must be re-activated each month).
 - **drpap** – Dr. Paprika's office, where players with enough dragon kills pay gold and gems for a gender change a limited number of times, with a waiting-room chat.
 - **exodus** – Exodus' pit, where players pay gold (per level) and gems for an extra skill point in their specialty, a few times per dragon kill.
 - **falls_of_truth** – once a day players can face their true self at the Falls of Truth, which randomly shifts their alignment one point towards good or evil (has no effect without `alignment`).
@@ -401,22 +401,22 @@ Below is a short description for every module. Some modules rely on others; depe
 - **ghosttown** – Esoterra, a Halloween ghost-town city with most shops, the forest and the bank closed and a campsite for PvP, reachable via `caravan` or a travel setting (needs `cities`).
 - **grave** – travel event: a roadside grave where praying costs a forest fight and earns favor with the death overlord (requires `cities`).
 - **haberdasher** – Deimos' Haberdashery in the capital, a pure gold sink where players buy and upgrade luxury hats whose size shows in their bio and on a customer ranking list.
-- **halleyscorner** – Halley's Corner in one town (Konohagakure by default), for players with a dragon kill: root beer trades PvP fights for extra travels (daily limit, with a stamp-card bonus), a once-a-day tea trades PvP fights for healing, and postcards can be sent to other players.
-- **heartbreak** – Valentine village event with a singing girl: tipping or beating her brings buffs, debuffs, robbery, alignment changes or even death (she sings one of the poems in `modules/heartbreak/`; without the folder a short built-in verse is used).
+- **halleyscorner** – Halley's Corner in one town (Konohagakure by default), for players with a dragon kill: root beer trades PvP fights for extra travels (only with `cities`; daily limit, with a stamp-card bonus), a once-a-day tea trades PvP fights for healing, and postcards can be sent to other players.
+- **heartbreak** – Valentine village event with a singing girl, in every village (the location setting has no effect): tipping or beating her brings buffs, debuffs, robbery, alignment changes or even death (she sings one of the poems in `modules/heartbreak/`; without the folder a short built-in verse is used).
 - **heidi** – Heidi's Place, where players trade a PvP fight for forest fights, donate gold for a defense buff and optionally re-pick dragon points for gems; random anonymous gold gifts arrive at new day.
 - **hepzibah** – Halloween village event with a creepy old woman who hands out a free-pizza voucher for the Marquee (the voucher needs `marquee`; otherwise flavor text only).
 - **hitch** – lets players stuck in another town without travels and with few turns hitchhike to the capital, risking robbery or death and owing errands the next morning (needs `cities`).
 - **hofcrimsonleaf** – Hall of Fame page listing the monthly Crimson Leaf Clover winners (requires `crimsonleaf`).
 - **icetown** – Polareia Borealis, a winter-themed city with most shops, the forest and the bank closed and ski slopes for PvP, reachable via normal travel or `icecaravan` (needs `cities`).
-- **invitationzones** – adds invitational battles to the fighting zones: a player pays gold per dragon kill to open a named arena and invite an opponent by mail; others can watch, and arenas expire after some days (36 by default; requires `fightingzone` and the `addimages` files).
+- **invitationzones** – adds invitational battles to the fighting zones: a player pays gold per dragon kill to open a named arena and invite an opponent by mail; others can watch if the challenger allows it. The challenger chooses the length of the fight in days, always below the setting `timeout_days` (36 by default), and the arena stays listed for 14 days after its end (requires `fightingzone` and the `addimages` files).
 - **jeweler** – Oliver's Jewelry, a gem sink selling five pieces of jewelry that show in the player's bio and can be sold back at a reduced price.
 - **kissingbooth** – Naruto-themed kissing booth in the gardens: once a day a kiss for gold per level gives charm, healing, a forest fight, a gem or a mishap (turn on the "gardens" setting, otherwise it appears nowhere).
 - **kitchen** – Saucy's Kitchen, a once-a-day meal or snack priced by level with random effects on forest fights, hitpoints, charm and gems (tipping improves the odds); one dessert yields a feather that `petra` accepts as a discount.
 - **luckydip** – Elias' Lucky Dip stand: a few paid dips a day into a small or large box for a gem, a little gold, a healing cookie, a worthless toy or a rare calle shell.
 - **madmax** – bluffing dice game ("Mad Max") for several players in the game parlor (requires `playergames`).
-- **ninjamerchantstore** – the ninja merchant's village shop: buy and sell `inventory` items with daily special offers, a limited number of times per day (in Sunagakure by default; copy `ninjamerchantstore/`; needs `inventory`).
-- **offering** – village event in which a strange woman asks for an amount of gold scaled by level and dragon kills; paying it earns favor with the death overlord.
-- **oldchurch** – an abandoned church where the priest blesses generous donors with a combat buff and curses stingy ones, or offers a dark ritual that gives the buff at the cost of hitpoints and a turn.
+- **ninjamerchantstore** – the ninja merchant's village shop: buy `inventory` items with daily special offers, a limited number of times per day (in Sunagakure by default; copy the `ninjamerchant/` folder with it; needs `inventory`).
+- **offering** – village event in which a strange woman asks for an amount of gold that rises with level and dragon kills and falls with maximum hitpoints; paying it earns favor with the death overlord.
+- **oldchurch** – an abandoned church where the priest blesses generous donors with a combat buff and curses stingy ones, or offers a dark ritual that gives the buff at the cost of half the hitpoints and, with five or more turns left, a turn.
 - **oldhouse** – a haunted old house whose rooms players explore for gold, a gem, charm or a scare that costs hitpoints or charm and ends their visits for the day.
 - **petra** – Petra's tattoo parlor, where players buy tattoos for gems that take days to heal (costing hitpoints meanwhile) and show in their bio; other modules can add designs and clan tattoos via hooks.
 - **playergames** – framework for player-run games: a game parlor in the villages with lists of open and finished games; game modules such as `madmax` and `wordpython` plug into it.
@@ -424,17 +424,17 @@ Below is a short description for every module. Some modules rely on others; depe
 - **sichshop** – Sichae's Apple Shop, selling apples priced by level a few times a day, each with a random boon such as max hitpoints, gold, charm, gems, experience or forest fights.
 - **skillshop** – Minzer's Skill Shop, where players pay gold per level once a day to refresh their specialty uses (also works with `specialtysystem`).
 - **spa** – Booger's Trollish Spa offering a mudbath (attack buff) or massage (defense buff) for gold per level at the cost of forest fights (the town is a setting; a fresh install uses the capital).
-- **sphinx** – travel event where a Sphinx must be fought: winners get gold or a gem and a full heal, losers lose gold, gems or experience, and Felynes pass with a gift (requires `cities`).
-- **spookygold** – village event: a dark alley with a gem or gold piece lying around that may hide a larger cache or a Bonemarrow Beast fight, limited to a few visits per day.
+- **sphinx** – travel event where a Sphinx blocks the road: fight it or run back. Winners get experience, gold or a gem and a full heal, losers lose gold or gems and experience, and Felynes pass with a gift (requires `cities`).
+- **spookygold** – village event: a dark alley with a gem or gold piece lying around that may turn out to be a larger cache; picking up the gem may also start a fight with the Bonemarrow Beast, limited to a few visits per day.
 - **statue** – shows a statue of the latest dragon slayer in the capital's description and, optionally, the most recent hero on the home page.
 - **stocks** – a set of stocks in the capital's description; examining them frees the current occupant and traps the curious player instead.
-- **strategyhut** – Atrus' Strategy Hut for players without dragon kills, selling random gameplay tips for a few gold.
+- **strategyhut** – Atrus' Strategy Hut for players without dragon kills, selling random gameplay tips for 5 gold per level (setting `cost`).
 - **sweets** – Mystie's Sweets Shoppe: buy treats a few times a day for random hitpoints, forest fights or gems, chat in the shop, or pour chocolate syrup on a random online player in the same village.
 - **sympathy** – a small shop in Konohagakure where players pay gold per level once a day for some sympathy, which may bring a gem, a charm point or nothing (needs the `addimages` files).
 - **townfountain** – a village fountain where players can toss a coin once a day for a small chance of a turn or gem, chat, or jump in to lift their spirits (and reduce odor with `odor`).
 - **treasure_field** – Naruto-themed treasure dig run by Deidara and Gari: pay gold once a day to dig for a gem, gold, a clay-bomb buff or an explosive mishap (set its village; the default is `Iwagakure`).
 - **vending** – village event with a soda vending machine; buying a can brings a gem, forest fights, gold, an exploding can or a crushing that leaves 1 hitpoint and no gold.
-- **villhut** – a villager's hut with free bags of sweets: taking one or two at a time heals a little and may grant forest fights, while grabbing three or four costs hitpoints and charm.
+- **villhut** – a villager's hut with free bags of sweets: taking one or two at a time heals a little and may grant forest fights, while grabbing three costs hitpoints and grabbing four costs hitpoints and charm.
 
 ## Additional notes
 
