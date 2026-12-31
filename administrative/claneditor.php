@@ -577,7 +577,7 @@ $ranks = translate_inline($args['ranks']);
 					['login' => stripslashes($remove)],
 					['login' => ParameterType::STRING]
 				)->fetchAssociative();
-				$subj = serialize(array($apply_short, $row['name']));
+				$subj = serialize(array("`@Clan App: `&%s`0", $row['name'])); // as clan.php writes it
 				$conn->executeStatement(
 					"DELETE FROM " . Database::prefix("mail") . " WHERE msgfrom=0 AND seen=0 AND subject = :subject",
 					['subject' => $subj],

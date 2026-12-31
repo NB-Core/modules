@@ -109,6 +109,8 @@ function hofbattlearena_run(){
 }
 
 function hofbattlearena_show($month,$year) {
+	$month=(int)$month;
+	$year=(int)$year;
 	$sql = "SELECT value FROM ".db_prefix("module_objprefs")." WHERE modulename='battlearena' AND objtype='highscore' AND setting='$year' AND objid='$month' ";
 	$result=db_query($sql);
 	if (db_num_rows($result)<1) {

@@ -278,7 +278,7 @@ function trickortreathh_run(){
 					break;
 				case 9:
 					output("%s`0 Challenges you to an arm wrestle.. Seeing your stricken look, they laugh and gives you some of protection",$staff9);
-					apply_buff('protect',array("name"=>"Protection","rounds"=>25,"invulnerabile"=>1, "schema"=>"module-trick"));
+					apply_buff('protect',array("name"=>"Protection","rounds"=>25,"invulnerable"=>1, "schema"=>"module-trick"));
 					break;
 			}
 		}

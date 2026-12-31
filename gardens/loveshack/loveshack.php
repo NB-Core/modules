@@ -87,7 +87,7 @@ switch ($operation) {
 				}
 				//debug("Paid:".$pr." Item:".$flirtitem);
 				if ($haspaid) {
-					$failchance = get_module_setting('fail');
+					$failchance = get_module_setting('chancefail');
 					$random = e_rand(1,100);
 					if ($random<=$failchance&&$flirtitem!='ignore'&&$flirtitem!='slap') $flirtitem = "fail";
 					switch ($flirtitem) {

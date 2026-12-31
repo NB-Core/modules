@@ -82,7 +82,7 @@ if ($op == "buy"){
 	}else{
 		customeq_achange($newname);
 		$session['user']['donationspent'] += $acost;
-		debuglog ("spent $wcost lodge points changing armor to $newname.");
+		debuglog ("spent $acost lodge points changing armor to $newname.");
 	}
 	if (is_module_active("costumeshop")) {
 		output("`n`\$Please note, that if you have rented a costume, you might not see your custom %s until you return the costume!`0`n", $eq);

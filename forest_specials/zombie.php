@@ -169,8 +169,9 @@ function zombie_cure() {
 	 global $session;
 		$gems=get_module_setting("gems");
 		$gold=get_module_setting("gold");
-		$session['user']['gold']-=$gold;
-		$session['user']['gems']-=$gems;
+		// At a new day the cure comes by itself: take what is there, never more.
+		$session['user']['gold']=max(0,$session['user']['gold']-$gold);
+		$session['user']['gems']=max(0,$session['user']['gems']-$gems);
 		
 		require_once("lib/names.php");
 		require_once("lib/titles.php");

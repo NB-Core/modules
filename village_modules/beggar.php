@@ -146,6 +146,10 @@ function beggar_runevent($type)
 			$session['user']['gems']++;
 			$session['user']['specialinc'] = "";			
 			break;
+			default:
+			output("`2The old man nods at you, puts the coin away and goes back to watching the people passing by.`n`n");
+			$session['user']['specialinc'] = "";
+			break;
 		}
 	}else if ($op=="givegem"){
 		output("`2Feeling extra generous, you reach you into your gempouch and remove a glittering ruby.");

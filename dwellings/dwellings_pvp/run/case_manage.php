@@ -69,7 +69,7 @@
 			addnav("Buy a guard");
 			addnav(array("`\$Yes (`^%s gold`\$,`%%%s gems`\$)",$gold_cost,$gems_cost),"runmodule.php?module=dwellings_pvp&op=manage&subop=rehire&dwid=$dwid&type=$typeid");
 			break;
-		case "renew": case "rehire":
+		case "renew": case "rehire": case "final":
 			output("`#Congratulations!`n");
 			output("`3Your dwelling is now equipped with it's own personal guard.`n");
 			output("This guard shall run out in `b%s`b days and you will be notified of it's dismissal.`n",$days);

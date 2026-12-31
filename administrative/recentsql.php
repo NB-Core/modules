@@ -33,7 +33,7 @@ function recentsql_getmoduleinfo(){
 			"recentSQL"=>"Recent SQL,viewonly|",
 			"recentPHP"=>"Recent PHP,viewonly|",
 			"favoriteSQL"=>"Favorite SQL,viewonly|",
-			"favirotePHP"=>"Favorite PHP,viewonly|",
+			"favoritePHP"=>"Favorite PHP,viewonly|",
 		),
 	);
 	return $info;

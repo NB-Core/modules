@@ -5,7 +5,7 @@ v 1.1 updated an auto-pull of the email addresses from my server
 function blocker_getmoduleinfo(){
 $info = array(
 	"name"=>"Blocker",
-	"version"=>"1.1",
+	"version"=>"1.2",
 	"author"=>"`2Oliver Brendel",
 	"override_forced_nav"=>true,
 	"category"=>"Administrative",
@@ -43,22 +43,56 @@ function blocker_uninstall(){
 	return true;
 }
 
+/**
+ * An address as it is compared and hashed: no spaces, lower case.
+ */
+function blocker_normalize($email) {
+	return strtolower(trim(stripslashes((string)$email)));
+}
+
+/**
+ * The salted hash the list stores instead of a full address.
+ */
+function blocker_hash($email) {
+	return hash('sha512',blocker_normalize($email).get_module_setting('email_hash_salt','charrestore'));
+}
+
+/**
+ * What to store for an entry: a full address is hashed, a part of one
+ * (a domain, a name) has to stay readable to match anything.
+ */
+function blocker_entry($email) {
+	$email=blocker_normalize($email);
+	return preg_match('/^[^@\s]+@[^@\s]+$/',$email) ? blocker_hash($email) : $email;
+}
+
+/**
+ * Whether an address is blocked by an entry of the list.
+ */
+function blocker_matches($address, $entry) {
+	$entry=strtolower(trim($entry));
+	if ($entry=='') return false;
+	if (preg_match('/^[0-9a-f]{128}$/',$entry)) return hash_equals($entry,blocker_hash($address));
+	return strpos(blocker_normalize($address),$entry)!==false;
+}
+
 function blocker_legacy_filltable() {
 	if (get_module_setting('blockedmails','blocker')=='') return array(); //nothing to do
 	invalidatedatacache("blocker_blockedmails");
 	$table_emails=db_prefix('blocker_emails');
 	$merge=explode(",",get_module_setting('blockedmails','blocker'));				
-	$sql="INSERT IGNORE INTO $table_emails (emailaddress,reason) VALUES ";
-	$array=array();
 	$processed=array();
-	foreach ($merge as $email) {
-		$array[]="('$email','legacy transfer - no reason given originally')";
+	$conn=\Lotgd\MySQL\Database::getDoctrineConnection();
+	foreach (array_unique(array_map('trim',$merge)) as $email) {
+		if ($email=='') continue;
+		$email=blocker_entry($email);
+		$conn->executeStatement(
+			"INSERT IGNORE INTO $table_emails (emailaddress,reason) VALUES (:email,:reason)",
+			array('email'=>$email,'reason'=>'legacy transfer - no reason given originally')
+		);
 		$processed[]=$email;
 	}
-	$sql.=implode(",",array_unique($array));
-	$done=db_query($sql);
-	if ($done) set_module_setting('blockedmails','');
-		else return false;
+	set_module_setting('blockedmails','','blocker');
 	return $processed;
 }
 
@@ -81,30 +115,14 @@ function blocker_dohook($hookname, $args){
 			}
 			$sql="SELECT emailaddress FROM $table_emails";
 			$result=db_query_cached($sql,"blocker_blockedmails",60);
-			while ($row=db_fetch_assoc($result)) {
-				$merge[]=$row['emailaddress'];
-			}
-			$args['email']=strtolower(trim($args['email'])); //remove spaces and make lower case
-			$args['email']=hash('sha512',$args['email'].get_module_setting('email_hash_salt','charrestore')); // hash it
 			$accounts=array();
-				
-			//done
-			
-			/*array (
-				"stonerdude42028@yahoo.com",
-				"lestat666@rock.com",
-				"scyther1@hotmail.co.uk",
-				"matrix@mymatrix.info",
-				"dumbledorehpo@hotmail.co.uk",
-				"craig-fukin-emm@hotmail.co.uk",
-				"lestat555@msn.com",
-				);*/ //old stuff, now pulled in
-			$accounts = array_merge ($accounts,$merge);
-			//thank you explode function...
-			$accounts = array_diff ($accounts, array(""));
+			while ($row=db_fetch_assoc($result)) {
+				$accounts[]=$row['emailaddress'];
+			}
+			$address=blocker_normalize($args['email']);
+			$hashed=blocker_hash($address);
 			foreach ($accounts as $email) {
-				$email=trim(strtolower($email)); //pullurl returns a chr(10) at the end of the line for some reason
-				if (strpos($args['email'],$email)!==false) {
+				if (blocker_matches($address,(string)$email)) {
 					//found one
 					if (!get_module_setting("blockwarn")) { //don't block him if the -warningonly- is active
 						$args['blockaccount']=1;
@@ -119,7 +137,7 @@ function blocker_dohook($hookname, $args){
 							"Dear Admin, unfortunately somebody with a blocked email tried to register. Here are all the details you need: `nIP: %s`nName: '%s'`nemail: '%s'`nTime: %s", 
 							$_SERVER['REMOTE_ADDR'], 
 							$args['name'],
-							$args['email'], 
+							$hashed, // the list shows it the same way
 							date("Y-m-d H:i:s"),
 							);
 						$text = sprintf_translate($text);
@@ -134,13 +152,13 @@ function blocker_dohook($hookname, $args){
 			if ($blockedproviders=="") $provs=array();
 				else $provs=explode(",",$blockedproviders);
 				
-			$temp=explode("@",$args['email']);
+			$temp=explode("@",$address);
 			if (count($temp)==2)
 				$extension=strtolower($temp[1]);
 				else
 				$extension="";
 			foreach ($provs as $myextension) {
-				if (strtolower($myextension)==$extension) {
+				if ($extension!='' && ltrim(strtolower(trim($myextension)),'@')==$extension) {
 					if (!get_module_setting("blockwarn")) { //don't block him if the -warningonly- is active
 						$args['blockaccount']=true;
 						$msg = array (
@@ -156,7 +174,7 @@ function blocker_dohook($hookname, $args){
 							$extension,
 							$_SERVER['REMOTE_ADDR'], 
 							$args['name'],
-							$args['email'], 
+							$hashed, // the list shows it the same way
 							date("Y-m-d H:i:s"),
 							);
 						$text = sprintf_translate($text);

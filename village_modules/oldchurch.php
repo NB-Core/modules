@@ -226,7 +226,7 @@ function oldchurch_run() {
 			$session['user']['turns']--;
 		$session['user']['hitpoints']*=0.5;
 		if ($session['user']['hitpoints'] < 1)
-			$sesson['user']['hitpoints'] = 1;
+			$session['user']['hitpoints'] = 1;
     }
 	page_footer();
 }

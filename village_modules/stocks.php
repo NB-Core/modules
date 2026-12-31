@@ -35,7 +35,7 @@ function stocks_uninstall(){
 function stocks_dohook($hookname, $args) {
 	global $REQUEST_URI;
 	global $session;
-	$stocks = get_module_setting("victim");
+	$stocks = (int)get_module_setting("victim");
 	$capital = getsetting("villagename", LOCATION_FIELDS);
 
 	switch($hookname){

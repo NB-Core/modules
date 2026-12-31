@@ -110,7 +110,7 @@ function icetown_dohook($hookname,$args){
 			$canvisit = 1;
 		if (get_module_pref("allow") || get_module_setting("allowtravel"))
 			$canvisit = 1;
-		if (!$canvisit && (!isset($arg['all']) || !$args['all'])) break;
+		if (!$canvisit && empty($args['all'])) break;
 		if (is_module_active("cities"))
 			$args[$city]="village-icetown";
 		break;

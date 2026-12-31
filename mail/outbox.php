@@ -1,6 +1,6 @@
 <?php
 
-use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
 use Lotgd\MySQL\Database;
 
@@ -410,7 +410,7 @@ function outbox_run(){
                                                 ],
                                                 [
                                                         'msgfrom' => ParameterType::INTEGER,
-                                                        'messageIds' => Connection::PARAM_INT_ARRAY,
+                                                        'messageIds' => ArrayParameterType::INTEGER,
                                                 ]
                                         );
                                         $conn->executeStatement(
@@ -421,7 +421,7 @@ function outbox_run(){
                                                 ],
                                                 [
                                                         'msgfrom' => ParameterType::INTEGER,
-                                                        'messageIds' => Connection::PARAM_INT_ARRAY,
+                                                        'messageIds' => ArrayParameterType::INTEGER,
                                                 ]
                                         );
                                 }

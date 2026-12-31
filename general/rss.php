@@ -197,7 +197,6 @@ function rss_run(){
 		}
 
 		db_free_result($result);
-		if ($onlinecount==0) $ret.=appoencode("`iNone`i");
 		
 		break;
 	case "motd":
@@ -223,9 +222,10 @@ function rss_run(){
 		$items = array(
 			array(
 				"title"=>"You have requested a news feed that does not exist.",
-				"desription"=>"The news feed you requested does not exist.  This could be because you are using an outdated feed.  Please visit the site at $link to try again."),
+				"description"=>"The news feed you requested does not exist.  This could be because you are using an outdated feed.  Please visit the site at $link to try again.",
 				"pubDate"=>date("Y-m-d H:i:s"),
 				"link"=>$link,
+			),
 		);
 	}
 	

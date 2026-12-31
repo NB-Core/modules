@@ -50,7 +50,7 @@ function mount_feeder_install() {
         module_addeventhook("forest", "require_once('modules/mount_feeder.php'); return feeder_chance();");
 // note to self - this may add too many items. mind uninstalling...
         if (!is_module_active('mount_feeder')) {
-                $sql="INSERT INTO item (class, name, description, gold, gems, weight, droppable, level, dragonkills, buffid, charges, link, hide, customvalue, execvalue, exectext, noeffecttext, activationhook, findchance, loosechance, dkloosechance, sellable, buyable, uniqueforserver, uniqueforplayer, equippable, equipwhere) VALUES
+                $sql="INSERT INTO ".db_prefix("item")." (class, name, description, gold, gems, weight, droppable, level, dragonkills, buffid, charges, link, hide, customvalue, execvalue, exectext, noeffecttext, activationhook, findchance, loosechance, dkloosechance, sellable, buyable, uniqueforserver, uniqueforplayer, equippable, equipwhere) VALUES
                 ('Loot', '`TMount Feed', 'A strange, meat like blob. Apparently mounts find this appealing', 1, 0, 1, 0, 1, 0, 0, 0, '', 0, '', 'require_once(\"modules/mount_feeder/item_code.php\");', '`7The you throw the lump of strange feed to you mount.', '', '86', 0, 0, 0, 0, 0, 0, 0, 0, '');";
                 db_query($sql);
         }
@@ -246,7 +246,7 @@ function mount_feeder_run(){
 			output(" `T\"Good, well your %s should enjoy that! Just give it to them, and they'll be back to tip top shape in no time... usually.\" `7The old mans says before ushering you away.",$playermount['mountname']);
                         mount_feeder_add_feed();
                         $session['user']['gold']-=$cost;
-                        set_module_pref("bought", 1);
+                        increment_module_pref("bought", 1);
                         break;
 		case "ask":
 			output("`7You decide to ask the old man what it is that makes his feed so special. The old man laughs, setting the basket down, you swear you see it move.");

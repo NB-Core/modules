@@ -224,11 +224,12 @@ function callformod_sendpetition($reason,$msg) {
 			$url = $url . "/";
 			savesetting("serverurl", $url);
 		}
-			$msg  = "Server: $url\n";
+		$text = $msg;
+		$msg  = "Server: $url\n";
 		$msg .= "Author: $name\n";
 		$msg .= "Date  : $date\n";
 		$msg .= "Given Reason of the Mod-Call: $reason\n";
-		$msg .= "Body  :\n".$msg."\n";
+		$msg .= "Body  :\n".$text."\n";
 		mail(getsetting("gameadminemail","postmaster@localhost.com"),"New LoGD Petition at " . $url, $msg);
 	}
 }

@@ -180,6 +180,7 @@ function cityprefs_run() {
 				if ($op=="editmodulesave") {
 					// Save module prefs
 					$post = httpallpost();
+					unset($post['form_csrf_token']); // not a preference
 					foreach($post as $key=>$val) {
 						set_module_objpref("city", $cityid, $key, stripslashes($val), $mdule);
 					}
@@ -232,10 +233,26 @@ function cityprefs_run() {
 			addnav("Navigation");
 			addnav("Back to city properties","runmodule.php?module=cityprefs&op=editmodule&cityid=$cityid");
             $cityid = (int) httpget('cityid');
-            output("Are you sure you want to delete this city?  All city prefs will be deleted.  If you would like to retain these settings for a future city, just rename it.");
+            output("Are you sure you want to delete this city?  All city prefs will be deleted.  If you would like to retain these settings for a future city, just rename it.`n`n");
+            $url = "runmodule.php?module=cityprefs&op=delcity2&cityid=$cityid";
+            if (method_exists(\Lotgd\Forms::class, 'postButton')) {
+                rawoutput(\Lotgd\Forms::postButton($url, translate_inline("Delete this city")));
+                addnav("", $url);
+            } else {
+                addnav("Delete");
+                addnav("Yes, delete this city", $url);
+            }
         break;
 
         case "delcity2":
+            if (method_exists(\Lotgd\Forms::class, 'postButton') && \Lotgd\Forms::isUnverifiedRequest()) {
+                output("Nothing was changed: please use the button on the page before.");
+                break;
+            }
+            \Lotgd\MySQL\Database::getDoctrineConnection()->executeStatement(
+                "delete from ".\Lotgd\MySQL\Database::prefix("module_objprefs")." where objtype = 'city' and objid = :cityid",
+                ['cityid' => (int) $cityid]
+            );
             \Lotgd\MySQL\Database::getDoctrineConnection()->executeStatement(
                 "delete from ".\Lotgd\MySQL\Database::prefix("cityprefs")." where cityid = :cityid",
                 ['cityid' => (int) $cityid]

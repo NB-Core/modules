@@ -1,4 +1,5 @@
 <?php
+	require_once("modules/dwellings/lib.php");
 	$sql = "SELECT dwid,name,ownerid,location,type,gold,gems FROM ".db_prefix("dwellings")." 
 		INNER JOIN ".db_prefix("module_objprefs")." 
 		ON dwid=objid 

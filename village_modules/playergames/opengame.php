@@ -54,8 +54,8 @@ switch ($mode) {
                 $playersList = implode(',', $invitedPlayers);
 
                 $result = $connection->executeStatement(
-                        "INSERT INTO {$playerGamesTable} (playerone, playeronename, players, nextturn, module, gamename, startdate)"
-                        . " VALUES (:playerone, :playeronename, :players, :nextturn, :module, :gamename, :startdate)",
+                        "INSERT INTO {$playerGamesTable} (playerone, playeronename, players, nextturn, module, gamename, startdate, lastactive)"
+                        . " VALUES (:playerone, :playeronename, :players, :nextturn, :module, :gamename, :startdate, :lastactive)",
                         [
                                 'playerone' => $session['user']['acctid'],
                                 'playeronename' => $session['user']['name'],
@@ -64,6 +64,7 @@ switch ($mode) {
                                 'module' => $game,
                                 'gamename' => rawurldecode($gamename),
                                 'startdate' => $time,
+                                'lastactive' => date("Y-m-d H:i:s"),
                         ],
                         [
                                 'playerone' => ParameterType::INTEGER,
@@ -73,6 +74,7 @@ switch ($mode) {
                                 'module' => ParameterType::STRING,
                                 'gamename' => ParameterType::STRING,
                                 'startdate' => ParameterType::STRING,
+                                'lastactive' => ParameterType::STRING,
                         ]
                 );
 

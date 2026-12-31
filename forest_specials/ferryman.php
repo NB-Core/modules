@@ -189,6 +189,7 @@ function ferryman_runevent($type) {
 			output("`2After peering at you for a moment, the ferryman turns back and resumes poling.");
 			output("A short time later, you reach the other shore.`n`n");
 			output("The ferryman waits patiently as you disembark and return to the forest.");
+			$session['user']['specialinc']="";
 			break;
 
 		case 2:  // gain a short defensive buff

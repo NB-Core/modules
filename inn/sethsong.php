@@ -228,8 +228,7 @@ function sethsong_sing()
 		output("You groan as %s`0 laughs heartily.", getsetting("bard", "`^Seth"));
 		if($gems==0){
 			output("Shaking your head, you turn to go back to the inn.");
-		}
-		if($gems==1){
+		} elseif($gems==1){
 			output("Shaking your head, you notice a gem in the dust.");
 			$session['user']['gems']++;
 		}else{

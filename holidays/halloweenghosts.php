@@ -238,7 +238,7 @@ function halloweenghosts_runevent($type)
 					output("`7As you try to calm your nerves and approach with caution, from the darkness emerges the `jspectral figure`7 of a girl . She appears both lost and frightened, her gaze desperately searching for something with no regard to the `\$wounds `7she has suffered. It's a haunting sight, one that makes your heart ache as you wonder can she even feel them in her state anymore. After a few moments a realization dawns upon you as you remember the tragic tale of a pair of `lsiblings `7the hardships they faced during the `qThird Great Ninja War `7as they attempted to reunite with each other, only to both perish right before they could. `n`n
 
 							Looking upon her, you can't think of any other explanation but that the siblings are the very same as the rumored ghostly pair, and before you stands the sister that wanders these woods in search of her brother. You reach out and attempt to catch her attention, but she seems to utterly disregard you. Perhaps there might be another way to help her...`n`n");
-					if (get_module_setting("haseverattacked")==1) {
+					if (get_module_pref("haseverattacked")==1) {
 						output("Judging by %s visibly angered demeanor, %s seems to hold no desire in being civil with you, though...`n`n",$sex3,$sex2);
 					}
 					if ($hasmet==HALLOWEEN_BROTHER) {
@@ -252,7 +252,7 @@ function halloweenghosts_runevent($type)
 					output("`7As you try to calm your nerves and approach with caution, as the darkness peels away the `jspectral figure `7of a young man appears. His grievous `\$wounds `7are a chilling testament to the more than likely reason for his see-through state. And yet he does not seem bothered by them and rather appears as though waiting for someone, his gaze fixed on no particular point in the distance as if he was staring off somewhere terribly far. As you ponder this the tale of two `lsiblings `7 who met their tragic end during the `qThird Great Ninja War `7comes to mind, one perished at an arranged meeting location while the other did before ever reaching it. `n`n
 
 							As you recall the rumor of the local woods being haunted returns to your mind, you can think of no other explanation except one of its origin sources is the brother before you, forever waiting to reunite with his sister. Appearing quite oblivious to your presence, perhaps there is another way to help them...`n`n");
-					if (get_module_setting("haseverattacked")==1) {
+					if (get_module_pref("haseverattacked")==1) {
 						output("Judging by %s visibly angered demeanor, %s seems to hold no desire in being civil with you, though...`n`n",$sex3,$sex2);
 					}
 					if ($hasmet==HALLOWEEN_SISTER) {

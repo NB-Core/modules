@@ -83,13 +83,14 @@ function buyablog_run(){
 			output("`7J. C. Petersen turns to you. \"`&Please enter a signature down there, an existing is displayed and will be changed then,`7\" he says.`n`n");
 			rawoutput("<form action='runmodule.php?module=buyablog&op=buysignature' method='post'>");
 			addnav("", "runmodule.php?module=buyablog&op=buysignature");
-			rawoutput("<input type='input' name='signature' value=\"".(get_module_pref("blogsig","mightyblogs"))."\"><br><br>"); //already addslashed
+			rawoutput("<input type='input' name='signature' value=\"".htmlspecialchars((string)get_module_pref("blogsig","mightyblogs"),ENT_QUOTES)."\"><br><br>");
 			rawoutput("<input type='submit' value='".translate_inline("Submit")."'>");
 			rawoutput("</form>");
 			break;
 		case "buysignature":
-			$sig=httppost('signature');
 			addnav("L?Return to the Lodge","lodge.php");
+			if (!get_module_pref("canblog","mightyblogs")) break;
+			$sig=httppost('signature');
 			output("`7J. C. Petersen nods. \"`&So your new signature is %s`%`7\".`n`n",$sig);
 			set_module_pref("blogsig",$sig,"mightyblogs");
 			break;			

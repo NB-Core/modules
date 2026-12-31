@@ -32,6 +32,7 @@ function frosty_test() {
 function frosty_install(){
 	module_addeventhook("village", "require_once(\"modules/frosty.php\"); return frosty_test();");
 	module_addhook("newday");
+	return true;
 }
 
 function frosty_uninstall(){

@@ -324,7 +324,7 @@ function elessasfall_runevent($type,$link) {
 					}
 				}
 				output("`nWith these words, he beats you to a pulp...");
-				if ($losthp=1) {
+				if ($losthp==1) {
 					output("`n`n You lose `$ one permanent`@ hitpoint!");
 					debuglog("lost 1 hp permantent for peeping at an elven maiden");
 				}

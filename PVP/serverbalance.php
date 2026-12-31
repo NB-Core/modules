@@ -47,7 +47,7 @@ function serverbalance_dohook($hookname, $args){
 			}
 			set_module_objpref("Stats",$dk,"Time",$timestat);
 			$wealth=$session['user']['gold'];
-			$wealthstat=get_module_objpref("Stats",$wealth,"Wealth");			
+			$wealthstat=get_module_objpref("Stats",$dk,"Wealth");			
 			if ($wealthstat) {
 				$wealthstat=($wealthstat+$wealth)/2; //yes, sure, this is not the arithmetic average...but it costs less time to calculate.
 			} else {
