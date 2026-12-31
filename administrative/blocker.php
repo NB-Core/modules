@@ -171,7 +171,23 @@ function blocker_dohook($hookname, $args){
 	return $args;
 }
 
+/**
+ * A button for an action that changes something: posted, with a form token.
+ * Cores without such a button get the plain link.
+ */
+function blocker_action($url, $label){
+	if (method_exists(\Lotgd\Forms::class, 'postButton')) {
+		rawoutput(\Lotgd\Forms::postButton($url, $label));
+	} else {
+		rawoutput("<a href='$url'>$label</a>");
+	}
+	addnav("",$url);
+}
+
 function blocker_run(){
+	// Reachable by a typed URL (override_forced_nav), so the page checks for itself.
+	require_once("lib/su_access.php");
+	check_su_access(SU_MEGAUSER);
 	require("modules/blocker/run.php");
 }
 

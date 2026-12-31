@@ -1,4 +1,6 @@
 <?php
+use Lotgd\Forms;
+
 /*
 v1.01 added a small array (stored in a setting) with account IDs who do NOT count as self-referers
 */
@@ -41,14 +43,37 @@ function multichecker_dohook($hookname, $args){
 	return $args;
 }
 
+/**
+ * A button for an action that changes something: posted, with a form token.
+ * Cores without such a button get the plain link.
+ */
+function multichecker_action($url, $label){
+	if (method_exists(Forms::class, 'postButton')) {
+		rawoutput(Forms::postButton($url, $label));
+	} else {
+		rawoutput("<a href='$url'>$label</a>");
+	}
+	addnav("",$url);
+}
+
 function multichecker_run(){
 	global $session;
+	// Reachable by a typed URL (override_forced_nav), so the page checks for itself.
+	require_once("lib/su_access.php");
+	check_su_access(SU_MEGAUSER);
 	$op = httpget('op');
 	$oldop=httpget('oldop');
 	$conn=\Lotgd\MySQL\Database::getDoctrineConnection();
 	require_once("lib/superusernav.php");
 	superusernav();
 	page_header("Multichecker");
+	// These change accounts or the whitelist: only the posted buttons may do that, never a link.
+	$writes=array('addtowhitelist','derefer','fianceewarn','marriagewarn');
+	if (in_array($op,$writes,true) && method_exists(Forms::class, 'postButton') && Forms::isUnverifiedRequest()) {
+		output("`4Nothing was changed: please use the button on this page.`0`n`n");
+		// oldop comes from the same address, so it must not name a writing action either.
+		$op=in_array($oldop,$writes,true)?'':$oldop;
+	}
 	addnav("Check by IP","runmodule.php?module=multichecker&op=IP");
 	addnav("Check for self-referral by IP","runmodule.php?module=multichecker&op=selfIP");
 	addnav("Check by Cookie ID","runmodule.php?module=multichecker&op=ID");
@@ -358,23 +383,19 @@ function multichecker_run(){
 			if ($check) output("(Lvl: %s)",$row['LevelB']);
 			rawoutput("</td><td nowrap>");
 			if ($row['AcctidA']==$row['referer']) {
-				rawoutput("<a href='runmodule.php?module=multichecker&op=derefer&acctid={$row['AcctidA']}&multi={$row['AcctidB']}&oldop=$op'>$derefer</a>");
-				addnav("","runmodule.php?module=multichecker&op=derefer&acctid={$row['AcctidA']}&oldop=$op");
+				multichecker_action("runmodule.php?module=multichecker&op=derefer&acctid={$row['AcctidA']}&multi={$row['AcctidB']}&oldop=$op",$derefer);
 				if ($previousaction!='addtowhitelist') {
 					output_notl("`~ || ");
-					rawoutput("<a href='runmodule.php?module=multichecker&op=addtowhitelist&acctid={$row['AcctidA']}&multi={$row['AcctidB']}&oldop=$op'>$addtowhitelist</a>");
 					//multi is not used currently
-					addnav("","runmodule.php?module=multichecker&op=addtowhitelist&acctid={$row['AcctidA']}&oldop=$op");
+					multichecker_action("runmodule.php?module=multichecker&op=addtowhitelist&acctid={$row['AcctidA']}&multi={$row['AcctidB']}&oldop=$op",$addtowhitelist);
 				}
 			}
 			if ($op=="marriageID"||$op=="marriageIP") {
-				rawoutput("<a href='runmodule.php?module=multichecker&op=marriagewarn&acctid={$row['AcctidA']}&multi={$row['AcctidB']}&oldop=$op'>$warn</a>");
-				addnav("","runmodule.php?module=multichecker&op=marriagewarn&acctid={$row['AcctidA']}&oldop=$op");			
+				multichecker_action("runmodule.php?module=multichecker&op=marriagewarn&acctid={$row['AcctidA']}&multi={$row['AcctidB']}&oldop=$op",$warn);
 			
 			}
 			if ($op=="fianceeID") {
-				rawoutput("<a href='runmodule.php?module=multichecker&op=fianceewarn&acctid={$row['AcctidA']}&multi={$row['AcctidB']}&oldop=$op'>$warn</a>");
-				addnav("","runmodule.php?module=multichecker&op=fianceewarn&acctid={$row['AcctidA']}&oldop=$op");			
+				multichecker_action("runmodule.php?module=multichecker&op=fianceewarn&acctid={$row['AcctidA']}&multi={$row['AcctidB']}&oldop=$op",$warn);
 			
 			}
 			rawoutput("</td><td>");

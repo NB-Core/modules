@@ -62,7 +62,7 @@ function mailfrompetition_dohook($hookname, $args){
 function mailfrompetition_run(){
 	global $session;
 	page_header("Fixed Navs");
-	$id=httpget('petition');
+	$id=(int)httpget('petition');
 	$op=httpget('op');
 	require_once("lib/superusernav.php");
 	superusernav();
@@ -81,7 +81,6 @@ function mailfrompetition_run(){
 			if ($author==0) {
 				//email from outside, check for an email address
 				$body=stripslashes($row['body']);
-				debug($body);
 				preg_match("'([[:alnum:]_.-]+[@][[:alnum:]_.-]{2,}([.][[:alnum:]_.-]{2,})+)'i",$body,$matches);
 				debug($matches);
 				if (count($matches)<1) {
@@ -97,14 +96,18 @@ function mailfrompetition_run(){
 				$email=$row_p['emailaddress'];
 				$emailname=sanitize($row_p['name']);
 				$body=stripslashes($row['body']);
-				debug($body);
 				preg_match("'([[:alnum:]_.-]+[@][[:alnum:]_.-]{2,}([.][[:alnum:]_.-]{2,})+)'i",$body,$matches);
 				$email_match=$matches[0];
 				if ($email!=$email_match) {
 					output("`\$<h2>Warning: petition-given email differs from the account holders email! Account: $email <-> Petition: $email_match!!</h2>`n`n`tAssuming Accountmail $email.`n`n",true);
 				}
 			}
+			// A petition can come from a visitor: nothing of it may reach the page as HTML.
+			$charset=getsetting('charset','UTF-8');
 			rawoutput("<form action='runmodule.php?module=mailfrompetition&op=send&petition=$id' method='POST'>");
+			if (method_exists(\Lotgd\Forms::class, 'postButton')) {
+				rawoutput(\Lotgd\Forms::csrfField());
+			}
 			addnav("","runmodule.php?module=mailfrompetition&op=send&petition=$id");
 			output("`2From: %s (%s)`0`n",$adminname,$adminmail);
 			output("`2To: %s(%s)`n",$emailname,$email);
@@ -118,12 +121,17 @@ function mailfrompetition_run(){
 			rawoutput(sprintf("<input type='input' length='30' name='subject' value='%s'/>",translate_inline("Your petition")));
 			rawoutput("<br/><textarea name='body' cols='80' rows='10'>");
 			//			rawoutput(htmlentities($text));
-			rawoutput("$pretext</textarea><input type='submit' class='button' value='$submit'/>");
-			rawoutput("<input type='hidden' name='email' value='$email'></form>");
-			rawoutput("<input type='hidden' name='emailname' value='$emailname'></form>");
+			rawoutput(htmlspecialchars($pretext,ENT_QUOTES|ENT_SUBSTITUTE,$charset)."</textarea><input type='submit' class='button' value='$submit'/>");
+			rawoutput("<input type='hidden' name='email' value='".htmlspecialchars((string)$email,ENT_QUOTES|ENT_SUBSTITUTE,$charset)."'>");
+			rawoutput("<input type='hidden' name='emailname' value='".htmlspecialchars((string)$emailname,ENT_QUOTES|ENT_SUBSTITUTE,$charset)."'></form>");
 			output("`n`n`\$Note: All email who are sent from here go CC to %s!",$adminmail);
 			break;
 		case "send":
+			// Sends only what was posted from the form above; cores before that helper have no token.
+			if (method_exists(\Lotgd\Forms::class, 'postButton') && \Lotgd\Forms::isUnverifiedRequest()) {
+				output("`4Nothing was sent: please use the form on this page.`0`n");
+				break;
+			}
 			$to=httppost('email');
 			$toname=httppost('emailname');
 			$subject=stripslashes(httppost('subject'));
