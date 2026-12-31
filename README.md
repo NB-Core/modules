@@ -204,7 +204,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **availability** – limited weapon and armor stock per level that drops with each purchase and partly restocks every game day; nearly sold-out items cost more for players past two dragon kills, and sold-out ones cannot be bought.
 - **availabilityapi** – read-only JSON API with `mounts` and `merchant` endpoints listing mount prices, locations and remaining availability plus merchant shop items; players create, rotate or revoke a personal API token in their preferences (requires `mountrarity` and `ninjamerchantstore`).
 - **bankmod** – lets players store a limited number of gems in the bank (default 10) and adds one-click deposit-all and withdraw-all links for gold and gems.
-- **calendar** – in-game calendar with Japanese month and weekday names that advances every game day and shows at new day and in the village (only 12 months and 7 weekdays are named; lower the 13-month/8-day defaults).
+- **calendar** – in-game calendar with Japanese month and weekday names that advances every game day and shows at new day and in the village (up to 12 months and 7 weekdays; the length of a month is configurable).
 - **current_events** – boxed announcement with an admin-written text and a days-left countdown shown in every village until a set end date (fill in the text and end date; nothing shows while the text is empty).
 - **customeq** – Hunter's Lodge purchase of custom names for the player's weapon and armor with donation points; settings decide whether the names survive dragon kills and equipment upgrades, and equipment strength can be shown in the stats.
 - **datemanager** – library module for date-limited (seasonal) modules: checks whether today lies in an `MM-DD` start/end window (also across the turn of the year, with optional leniency days) and provides countdown helpers. Required by `halloween`, `pumpkin` and `xmasdiscount`.
@@ -223,9 +223,9 @@ Below is a short description for every module. Some modules rely on others; depe
 - **namesextension** – stores each player's name without title in a module preference, filled for all accounts by a one-off conversion in the grotto (megauser only); no module in this collection reads the preference yet.
 - **newdaybar** – adds a countdown to the next game day, as text and/or a small progress bar, to the Personal Info stats.
 - **oldman** – forest event: an old man swings charm-changing sticks, asks for an escort to town, offers a number-guessing bet, or turns out a necromancer who kills you, drains max hitpoints or trades a gem for favor.
-- **perws** – players can show a personal website link in their bio, and staff can ban or unban links from the grotto, which mails the owner (grant the moderation page per user via the `access` preference).
+- **perws** – players can show a personal website link in their bio, and staff can ban or unban links from the grotto; the owner gets a mail about a ban (grant the moderation page per user via the `access` preference).
 - **pktrack** – counts each player's PvP fights won and lost, shows them in the bio (players can hide them) and adds a Player Fights ranking to the Hall of Fame.
-- **pqgiftshop** – village gift shop where players buy one of twelve configurable gifts or greeting cards for gold and mail it with a note to another player; players on the recipient's `friendlist` ignore list are refused.
+- **pqgiftshop** – village gift shop where players buy one of twelve configurable gifts or greeting cards for gold and mail it with a note to another player; you cannot send a gift to somebody on your own `friendlist` ignore list.
 - **recentaccounts** – adds a Most Recent Accounts list to the warrior list, showing the newest characters without dragon kills up to a set game-day age, linked to their bios.
 - **rss** – RSS feeds for the daily news, who's online and the MoTD, also announced in page headers for browser autodiscovery (set your server's short name, long name and description; the defaults say LoGD).
 - **rss_nav** – adds an RSS News Feeds link in the village to a page listing the available feeds (requires `rss`; shown only while its "show on about page" setting is on).
@@ -241,7 +241,7 @@ Below is a short description for every module. Some modules rely on others; depe
 
 ### Graveyard
 - **gravebless** – adds a "Seek a Blessing" option to the death overlord's favors (500 favor by default) that blesses armor or weapon until the next dragon kill with a decaying damage shield or lifetap, or rarely curses it.
-- **graveofdragons** – graveyard event: a cavern of dragon bones where searching (costs a torment) finds gold, gems or a dark altar that trades soul points for favor, or a beast that drains soul points.
+- **graveofdragons** – graveyard event: a cavern of dragon bones where searching (you need a torment left, but only the beast costs one) finds gold, gems or a dark altar that trades soul points for favor, or a beast that drains soul points.
 - **gravestoneshh** – a "Read Gravestones" link in the Shades that shows one of 64 humorous epitaphs at random.
 - **scavenge** – graveyard event for looting a pile of bodies for gold, gems or favor, with zombie pits and a lost soul whose fate returns as a village wraith that blesses the player or brings terror debuffs.
 - **shadestalk** – adds the Mourning Cemetery, a chat area for dead players, to the Shades.
@@ -337,11 +337,11 @@ Below is a short description for every module. Some modules rely on others; depe
 ### PVP
 - **adminpvp** – makes the accounts listed in its settings (comma-separated account IDs) unattackable in PvP and also blocks attacks on accounts sharing your unique ID (alts). Other modules can switch it off via the `adminpvp-allow-execution` hook.
 - **halloween** – timed PvP event (default October 29 to November 2): players get at least 30 PvP fights at each new day, the target list covers all locations, one attack in ten turns into a monster in disguise, `adminpvp` and `pvpbalance` are switched off, a `Halloween` loot category is added and villages show a countdown (requires `datemanager`).
-- **pumpkin** – Halloween pumpkin hunt with falling-pumpkin animation (requires `inventory` and `datemanager`). Copy the `pumpkin/` folder (script and images) along with the module.
+- **pumpkin** – Halloween pumpkin hunt with falling-pumpkin animation (requires `inventory` and `datemanager`). The hunt itself runs on October 31 and November 1, fixed in the code; the holders of the pumpkin get their donation points when a superuser gives them on the module's page. Copy the `pumpkin/` folder (script and images) along with the module.
 - **pvpavatars** – shows the opponent's avatar picture above a PvP fight (requires `avatar`, not part of this repository yet).
 - **pvpbalance** – marks PvP targets as not attackable when their dragon kills are too far from the attacker's: by default more than 5 (or 15%, if larger) below; an upper limit can be switched on in the settings. Other modules can switch it off via the `pvpbalance-allow-execution` hook.
 - **pvpquotes** – players enter `;`-separated quotes in their preferences; an attacker who loses a PvP fight hears one of the opponent's quotes.
-- **serverbalance** – collects balancing statistics on every dragon kill (average age and gold per dragon kill count) and shows them in the superuser grotto.
+- **serverbalance** – collects balancing statistics on every dragon kill (a running average of age and gold per dragon kill count, and how many players reached it) and shows them in the superuser grotto.
 
 ### Quests
 - **dagaladdin** – Dag's quest for Aladdin's Lamp (levels 8–14): search ruins from the village gates for the artifact, possibly fighting a Djinn, and bring it back for gold and gems (requires `dagquests`).
