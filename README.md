@@ -58,17 +58,17 @@ Directories group modules by purpose:
 Below is a short description for every module. Some modules rely on others; dependencies are noted where known.
 
 ### Administrative
-- **adfuncbio** – adds a Fix Navs link (clears a player's stuck navigation) to bios for staff with petition rights and/or the `ha` preference, per a setting; its Kill Player link only sets an unused flag.
-- **advertisingtracker** – grotto tool for finding advertising: searches commentary, mails, bios and (with `additionalbioinfos` or `perws`) the extra bio fields for links and configured keywords, and lets megausers delete a spammer's account, moving their mails to the abuse-mail table and putting their e-mail address on the block list (access depends on comment, user-editor or megauser rights).
+- **adfuncbio** – adds a Fix Navs link (clears a player's stuck navigation) to bios for staff with user-editing rights and/or the `ha` preference, per a setting; its Kill Player link only sets an unused flag.
+- **advertisingtracker** – grotto tool for finding advertising: searches commentary, mails, bios and (with `additionalbioinfos` or `perws`) the extra bio fields for links, and mails also for configured keywords; lets megausers delete a spammer's account, keeping their mails in the abuse-mail table and, if `blocker` is active, putting their e-mail address on its block list (access depends on comment, user-editor or megauser rights).
 - **alldp** – megauser grotto tool that gives a chosen number of donation points, with a system mail, to every non-staff account.
 - **bioalt** – adds links to a player's bio that list possible alt accounts sharing their IP range or unique ID, with hits, last login and referrer; only accounts with the `viewallowed` preference see them.
 - **biocomment** – shows a comment thread on every player's bio where accounts with the `canaddcomments` preference can read and leave staff notes about that player.
-- **blocker** – rejects new accounts whose e-mail address contains a blocked entry (or only mails the admin, depending on the settings); megausers maintain the list in the grotto.
+- **blocker** – rejects new accounts whose e-mail address contains a blocked entry (or only mails the admin, depending on the settings); megausers maintain the list in the grotto. The current version compares a hash of the new address, so plain-text entries do not match.
 - **claneditor** – grotto Clan Editor for staff with user-editing rights to list, create, edit and delete clans, change or remove members and edit clan module prefs (it deletes clans without members when listing).
-- **creationaddon** – adds age, terms and privacy checkboxes (plus an optional birthday) to account creation, links the texts in villages and footers, and makes existing players accept the privacy policy (write the terms and privacy texts in the settings).
-- **creationaddon_indexdisplay** – adds Privacy Policy and Terms and Agreements links to the login page, showing the texts set in `creationaddon` (requires `creationaddon`).
-- **donation** – shows a monthly donation-goal bar below the PayPal links; once the goal is passed, all players get a healing discount, extra forest fights and a defense buff at new day (needs PayPal donations in the paylog; set the goal).
-- **donationreceipt** – mails the donor an HTML thank-you receipt after a verified PayPal donation (game name, sender address, signature and subject are settings; empty values fall back to the server URL / game admin email).
+- **creationaddon** – adds age, terms and privacy checkboxes (plus an optional birthday) to account creation, links the texts in villages and footers, and makes existing players accept the privacy policy (write the terms and privacy texts in the settings; the setting `showfooter` has no effect).
+- **creationaddon_indexdisplay** – adds Privacy Policy and Terms and Agreements links to the login page, showing the texts set in `creationaddon` (requires `creationaddon`; each link appears only while its text is required there).
+- **donation** – shows a monthly donation-goal bar below the PayPal links; once the goal is passed, all players get a healing discount, extra forest fights and a defense buff at new day, each of which can be switched off (needs PayPal donations in the paylog; set the goal).
+- **donationreceipt** – mails the donor an HTML thank-you receipt after a PayPal donation, with a note while the payment is pending (game name, sender address, signature and subject are settings; empty values fall back to the server URL / game admin email).
 - **faqmute** – players without a dragon kill cannot post comments until they have opened the FAQ; moderators can reset this from a newbie's bio to mute them again.
 - **forgottenpasswordblocker** – despite its name, does not limit password resets: it refuses logins and account validation while the server is at its `maxonline` player limit, and blocks referral sign-ups from a browser that carries the referrer's own ID cookie (self-referral).
 - **gmlog** – records every ban made in the ban editor against each affected account, and moderators can view an account's ban history from its bio.
@@ -82,7 +82,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **mostdonators** – a Stone of Legends in the gardens lists the ten players who donated the most, and the Great Fire in the Veterans' Lounge names the top donor (needs donations recorded in the paylog).
 - **multichecker** – megauser grotto tool that lists accounts sharing an IP or cookie ID, self-referrals and marriages or engagements between such accounts, with a whitelist and a button to remove a false referral.
 - **mutemod** – lets moderators temp-mute a player from their bio for game days that count down at each new day, extend or lift it, and lift permanent mutes; muted players cannot post comments.
-- **newdaylog** – writes each player's stats (level, experience, dragon kills, gold, gems, hitpoints, equipment, favor, mount, donation points and so on) to the debug log at every new day.
+- **newdaylog** – writes each player's stats (level, experience, dragon kills, gold, gems, maximum hitpoints, equipment, favor, mount, donation points and so on) to the debug log at every new day.
 - **personalpetitions** – replaces the fixed petition statuses with a table of categories that staff with user-editing rights manage in the grotto (name, order, active, highlighted); creates the `petition_categories` table.
 - **petitionfixnavs** – adds actions to the petition view that reset the author's stuck navigation, close the petition, mail the author that it is done and jump to the next open petition.
 - **polling** – staff poll in the superuser grotto with up to three choices, one vote per account, a results view and a megauser reset (switch it on and set the subject and choices in the settings).
@@ -126,7 +126,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **cityprefs** – installs a `cityprefs` table, syncs known cities and adds a grotto editor for city-specific module settings (copy `cityprefs/`).
 - **dwshacks** – shack type for `dwellings`: by default 2,500 gold, 3 gems and 10 forest fights to build, visible from 1 dragon kill (requires `dwellings`).
 - **dwellings_antiplunder** – lets a player stand guard at a dwelling's coffers overnight: plunderers must fight the guard, who loses part of the next day's forest fights (40% by default) (requires `dwellings` and `dwellings_plunder`).
-- **dwellings_plunder** – players break into other dwellings by door or window to steal from the coffers (gold by default, gems optional), risking traps, death and loss of experience (requires `dwellings`).
+- **dwellings_plunder** – players break into other dwellings by door or window to steal gold from the coffers, risking traps, death and loss of experience (requires `dwellings`).
 - **dwellings_pvp** – attack players sleeping in dwellings; owners can buy guards, and each dwelling type sets whether PvP and guards are allowed (requires `dwellings`; copy `dwellings_pvp/`).
 - **dwellingseditor** – grotto editor for dwellings and dwelling types: edit, create, delete, change keys and coffers (requires `dwellings`; copy `dwellingseditor/`).
 - **privatedwellings** – blocks display of dwelling chats and coffer deposit logs (`dwellings-*` and `coffers-*` sections) wherever commentary is shown, including inside the dwellings themselves (only relevant with `dwellings`).
@@ -142,11 +142,11 @@ Below is a short description for every module. Some modules rely on others; depe
 - **penguin** – from level 7 the Penguin Overlord can be fought once per dragon kill for experience, gold and gems, with kill counts in bios, a Hall of Fame list and a statue (copy `penguinoverlord/` for its high-DK AI).
 
 ### Forest specials
-- **akatsuki** – travel event for players who joined `slayerguild` and were more than 499 gold in debt at the bank when they last killed the dragon: Akatsuki members or their leader ambush them; losing costs life, experience and carried gold (without `slayerguild` the event never appears).
+- **akatsuki** – travel event for players who joined `slayerguild` and were more than 499 gold in debt at the bank when they last killed the dragon: Akatsuki members or their leader ambush them; losing costs life, experience and carried gold (without `slayerguild` the event never appears; copy `akatsuki/`).
 - **assassins** – a forest ninja who, for gold and gems, ambushes a player you name at their next encounter and delivers your note; victims who win can take revenge (their kill/heal/arrest choices need `alignment`).
 - **bijuuhunters** – Naruto-themed fight with Kakuzu and Hidan, who hunt players with a Bijuu mount or a large bounty; defeat seals the Bijuu mount for days (needs `dag`'s bounty table; flag Bijuu mounts in the mount editor).
 - **chipmunks** – forest and village event in which a chipmunk steals up to about 100 gold from the player's pocket; the module keeps a total per player.
-- **chipmunk_boss** – forest fight against the Giant Chipmunk Boss that pays out a small share of the gold the chipmunks stole (losing costs all gold on hand and experience); the home page and optionally the villages list who lost the most (requires `chipmunks`; copy `chipmunk_boss/`).
+- **chipmunk_boss** – forest fight against the Giant Chipmunk Boss that pays out a small share of the gold the chipmunks stole (losing costs all gold on hand); the home page and optionally the villages list who lost the most (requires `chipmunks`; copy `chipmunk_boss/`).
 - **crazyaudrey** – Crazy Audrey's basket game, where matching animals win forest fights and no match costs one; some days she sits in the village, where petting her kittens (configurable) for a few gold gives a short defense buff.
 - **distress** – rare forest event: answering a cry for help at one of three castles can reward gems, gold, experience, charm or a forest fight, or cost turns, charm, all gold or your life.
 - **dragonbuffercizer** – tunes the green dragon fight with an optional fire-breathing damage buff (worded as Orochimaru's snake arms) and stats weighted between core values, a player doppelganger and a dragon-kill formula (by default only the core values, varied by up to 5%).
@@ -187,7 +187,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **villain** – a random staff member, as an evil overlord, kidnaps the player, who escapes, blows up the lair for experience, is rescued at a cost or dies (account IDs listed in the `excluded` setting, empty by default, never get it).
 - **waterfall** – a trail to a waterfall: walking the ledge may find gems, cost hitpoints and gold, or kill; drinking may heal, give a permanent max hitpoint or cost a forest fight.
 - **wedgieman** – forest event with the Wedgie Man: depending on attribute tests and chance the player wins experience, gold, gems or an inventory item, or loses hitpoints, gold or a forest fight.
-- **zombie** – zombie infection that PvP winners catch from infected victims; a figure in the gypsy tent sells a cure and the next new day (which also takes the cure price) or a dragon kill clears it. The forest event that starts an infection is registered with chance 0, so as shipped it never appears.
+- **zombie** – zombie infection that PvP winners catch from infected victims; a figure in the gypsy tent sells a cure and the next new day or a dragon kill clears it. The new day takes the cure price in any case, even below zero. The forest event that starts an infection is registered with chance 0, so as shipped it never appears.
 
 ### Gardens
 - **gardener** – gazebo in the gardens where the gardener asks one true-or-false question about garden and game rules per day; a correct answer pays level-scaled gold or occasionally a gem (requires `addimages`; its pictures are not included, optional `gardener*.gif` files in `modules/gardener/` are shown if present).
@@ -256,8 +256,8 @@ Below is a short description for every module. Some modules rely on others; depe
 
 ### Holidays
 - **casperhh** – rock-paper-scissors against Casper in the Haunted House cellar, played just for fun and a news line, with no gold at stake (requires `hauntedhouse`).
-- **clantrees** – clans buy a Christmas tree for their hall and decorate it with turns, gold and gems; a well-decorated tree gives members a daily defense buff, doubled for the best tree (turn on tree buying in the settings).
-- **easteregg** – Easter forest event: find an egg hidden on a grid within three tries to win gold, a gem or a rare red egg for `eggbert` (active within 14 days of a hard-coded April 14; requires `inventory`; set the egg's item ID in the settings, otherwise a gem is given instead).
+- **clantrees** – clans buy a Christmas tree for their hall and decorate it with turns, gold and gems; a well-decorated tree gives members a daily defense buff, lasting twice as many rounds for the best tree (turn on tree buying in the settings).
+- **easteregg** – Easter forest event: find an egg hidden on a grid within three tries to win gold, a gem or a rare red egg for `eggbert` (active from 13 days before to 13 days after Easter Sunday by default; requires `inventory`; set the egg's item ID in the settings, otherwise a gem is given instead).
 - **eggbert** – Eggbert's shop, open in one village for the four weeks before April 27, buys one rare red egg from `easteregg` per player and year for 200 donation points or 30 gems (requires `inventory`).
 - **findfoolgold** – April Fools' forest and village event that shows the player a huge find of gold and gems that is never actually paid out (active only on April 1).
 - **halloween_xp** – adds a configurable bonus (10% by default) to forest experience and a cosmetic "Happy Halloween" buff at each new day (active October 29 to November 2; requires `datemanager`).
@@ -273,12 +273,12 @@ Below is a short description for every module. Some modules rely on others; depe
 - **pumpkinking** – Halloween forest event with the Pumpkin King: he scorns gold and gems, fleeing costs forest fights, and candy items earn random Halloween items (October 29 to November 2; requires `datemanager` and `inventory`; set the candy item ID).
 - **snowball** – Snowy Banks in the gardens, where players throw snowballs at online players, who get a mail urging them to hit back (December 1 to 31 plus 5 grace days; requires `datemanager`).
 - **snowbuild** – once-a-day snowman building contest for a little gold, with prizes up to five times the fee, a short buff and the winner shown in the village description (set its village first; it is empty by default).
-- **stocking** – inn fireplace chat that, around December 25, hands out a daily combat buff in the last days before Christmas and one stocking present (gold, gems, forest fights or a buff) on and just after Christmas.
+- **stocking** – inn fireplace chat that, around December 25, hands out one drink with a combat buff a day from 29 days before Christmas to Christmas Eve, and one stocking present (gold, gems, forest fights or a buff) on Christmas Day and the 8 days after.
 - **trickortreathh** – trick-or-treat at a Haunted House door or a hidden village door: one of nine monsters may kill, rob or debuff you, or grant buffs, a weapon or bonus forest XP (October 29 to November 2; requires `datemanager`).
 - **valentine** – Valentine's Day forest and village event in which a hooded stranger asks "Will you be my valentine?"; saying yes brings 1–5 gems at the next new day (active on February 14 only).
-- **wc_casper** – Winter Castle copy of `casperhh`: rock-paper-scissors with Casper in the castle cellar, played just for fun and a news line (requires `wintercastle`).
-- **wc_trickortreat** – winter "Frosty Kiss or Frosty Bite" version of `trickortreathh` behind the Winter Castle's locked door, where snowmen, pixies and other winter characters hand out buffs, gifts or mishaps (requires `wintercastle`).
-- **wintercastle** – Winter Castle at the village gates with chat rooms in the castle, garden and cellar and rooms leading to `wc_casper` and `wc_trickortreat` (active December 1 to 31; install those modules too).
+- **wc_casper** – Winter Castle copy of `casperhh`: rock-paper-scissors with Casper in the castle cellar, played just for fun and a news line. The current `wintercastle` does not link to it.
+- **wc_trickortreat** – winter "Frosty Kiss or Frosty Bite" version of `trickortreathh`, where snowmen, pixies and other winter characters hand out buffs, gifts or mishaps. No page links to it at present: its village link is commented out.
+- **wintercastle** – Winter Castle at the village gates with a hall, an Advent calendar, garden, banquet hall, tower, spring and cellar (active December 1 to 31).
 - **wintersnow_home** – falling-snow overlay on the home page during the window, switching to fireworks on the day after it ends (default December 1 to 31; requires `datemanager`).
 
 ### Inn
@@ -286,11 +286,11 @@ Below is a short description for every module. Some modules rely on others; depe
 - **breakin** – from the capital's stables, players can sneak into the inn to attack sleeping guests; getting caught costs PvP fights, charm and hitpoints, may land them in `stocks` and bars them from inn services for days.
 - **cedrikspotions** – adds a Gems option at the barkeep for trading gems for charm, max hitpoints, healing, a specialty reset or a race reset with transmutation sickness; prices can be fixed or vary daily.
 - **crying** – inn event in the capital for players holding the diamond ring found during a break-in: returning it to a crying lady shifts charm or grants a short attack buff, plus astuteness with `matthias` (requires `breakin`).
-- **dag** – Dag Durnick in the inn, where players place gold bounties on others (level limits, fee and daily cap configurable) that PvP killers collect; includes a superuser bounty manager (shown only when PvP is enabled).
+- **dag** – Dag Durnick in the inn, where players place gold bounties on others (level limits, fee and daily cap configurable) that PvP killers collect; he is in the inn only while PvP is enabled; includes a bounty manager for staff with user-editing rights.
 - **donationlottery** – donation-point version of the barkeep's lottery: buy a four-digit ticket for gold and share the donation-point jackpot if the daily draw matches (tickets do not grow the jackpot; set it in the settings, default 0).
 - **drinks** – adds an editor-managed menu of drinks to the inn bar, priced per level and each with its own buff; drunkenness slurs chat, makes the barkeep refuse service and causes hangovers, and hard drinks are capped daily.
 - **drunkard** – inn event in which a drunk either spills beer on the player (losing a charm point) or misses (gaining one), a limited number of times per day.
-- **game_dice** – dice game against the old man in the Dark Horse Tavern: bet gold, reroll up to three times, keep a die and hope he rolls lower (requires `darkhorse`).
+- **game_dice** – dice game against the old man in the Dark Horse Tavern: bet gold, roll up to three times, keep a die and hope he rolls lower (requires `darkhorse`).
 - **game_fivesix** – Five Sixes in the Dark Horse Tavern: pay a small fee, a limited number of times per day, to roll five dice for a growing jackpot, with smaller shares for four or three sixes (requires `darkhorse`).
 - **game_stones** – stones game against the old man in the Dark Horse Tavern: bet gold on drawing like or unlike pairs from a bag of red and blue stones (requires `darkhorse`).
 - **innchat** – adds extra topics to the inn's "people are talking about" line, such as a random player or master, dwarf tossing, the weather or the village.
@@ -301,7 +301,7 @@ Below is a short description for every module. Some modules rely on others; depe
 ### Items
 - **backpack** – adds an Open Inventory link to the character stats that opens a popup listing the player's items with description, equip, unequip and use actions (requires `inventory` with its character-stats popup setting switched on).
 - **inventory** – the item system by XChrisX for NB-Core: items, equipping, using and selling them, an item editor for staff, and a Doctrine based service layer (`inventory/lib/Domain`, `Repository`, `Service`); the classic `itemhandler.php` functions remain available for other modules (copy `inventory/`).
-- **findloot** – after a forest or travel victory there is a small chance (1% by default) to find an item of the configured category (requires `inventory`).
+- **findloot** – after a forest victory (12% by default) or travel victory (15%) there is a chance to find an item of the configured category (requires `inventory`).
 
 ### Lodge
 - **amuletru** – Hunter's Lodge Amulet of Ru, bought with donation points, that for a few game days grants 1–3 extra forest fights and a random attack/defense buff each new day before vanishing.
@@ -359,7 +359,7 @@ Below is a short description for every module. Some modules rely on others; depe
 - **circulum_prefreset** – clears the configured module preferences (and optionally the inventory) when a player goes through the Circulum (requires `circulum`).
 - **circulum_presave** – saves a character snapshot before each Circulum rebirth, so it can be restored with the `charrestore` module (requires `charrestore`, not part of this repository).
 - **circulum_uchiha** – Circulum boon "Uchiha Ichizoku" (a dōjutsu, stackable up to 4 times): extra specialty increments after each dragon kill, a title line in the bio and its own training grounds (requires `circulum`).
-- **marriage** – flirting in the gardens that leads to engagement and marriage (a minimum number of words of conversation is required), with the spouse shown in the bio and links in the inn and gardens (copy `marriage/`).
+- **marriage** – flirting in the gardens that leads to engagement and marriage (a minimum number of words of conversation is required), with the spouse shown in the bio and character stats and a link in the gardens (copy `marriage/`; `marriage_faq/` has no module file yet and is not used).
 - **racesystem** – alternative race handling. Races are defined in `racesystem/races.php`; drop in another file (e.g. the one from [bleach_modules](https://github.com/NB-Core/bleach_modules)) to change the setting.
 - **specialtysystem** – specialty framework that replaces the core specialties: specialties registered by add-on modules share a resource (setting `resourcename`, default "Chakra") and offer skills in fights; a specialty can require dragon kills, attribute values or races (`race_requirements`) (copy `specialtysystem/`).
 - **specialtysystem_basic** – three basic ninja techniques (Kawarimi, Kakuremino, Bunshin) available to everyone (requires `specialtysystem`).
