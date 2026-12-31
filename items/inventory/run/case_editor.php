@@ -1,4 +1,7 @@
 <?php
+	use Lotgd\Forms;
+	use Lotgd\Security\Csrf;
+
 	// The module overrides forced navigation (its inventory window), so this page is
 	// reachable by a typed URL. Same condition as the link in dohook/hook_superuser.php.
 	global $session;
@@ -17,9 +20,26 @@
 	addnav("Show all buffs", "runmodule.php?module=inventory&op=editor&op2=showbuffs");
 	addnav("Other Options");
 	require_once("lib/showform.php");
-	switch(httpget('op2')) {
+	$op2 = httpget('op2');
+	// Everything that writes needs a posted form with its token; a link changes nothing.
+	$writes = in_array($op2, array('newitem2', 'takeitem', 'giveitem2', 'delitem', 'newbuff2', 'delbuff'), true)
+		|| ($op2 == 'newitem' && httpget('subop') == 'module' && httpallpost());
+	if ($writes && method_exists(Forms::class, 'postButton') && Forms::isUnverifiedRequest()) {
+		output("`4Nothing was changed: please use the button on this page.`0`n`n");
+		$op2 = 'showitems';
+	}
+	// A posted button; cores without one get the plain link.
+	$action = function ($url, $label, $confirm = null) {
+		if (method_exists(Forms::class, 'postButton')) return Forms::postButton($url, $label, $confirm);
+		return '<a href="' . $url . '"'
+			. ($confirm !== null ? ' onclick="return confirm(\'' . addslashes($confirm) . '\');"' : '') . '>' . $label . '</a>';
+	};
+	$tokenfield = method_exists(Forms::class, 'csrfField') ? Forms::csrfField() : '';
+	switch($op2) {
 		case "newitem2":
 			$item = httpallpost();
+			// The form's token is not a column.
+			if (class_exists(Csrf::class)) $item = Csrf::stripFrom($item);
 			$id = httpget('id');
 			$value = 0;
 			foreach ($item['activationhook'] as $k=>$v) {
@@ -48,6 +68,7 @@
 					// Save modules settings
 					$module = httpget("submodule");
 					$post = httpallpost();
+					if (class_exists(Csrf::class)) $post = Csrf::stripFrom($post);
 					unset($post['showFormTabIndex']);
 					reset($post);
 					foreach ($post as $key=>$val) {
@@ -147,7 +168,7 @@
 			$del          = translate_inline("Delete");
 			$give         = translate_inline("Give");
 			$take         = translate_inline("Take");
-			$conf         = addslashes(translate_inline("Do you really want to delete this item?"));
+			$conf         = translate_inline("Do you really want to delete this item?");
 			$labelUncateg = translate_inline("(Uncategorized)");
 			// collect all rows + unique categories for the multiselect
 			$rows       = [];
@@ -205,11 +226,8 @@
 					. '<td style="white-space:nowrap;">'
 					. '[<a href="runmodule.php?module=inventory&op=editor&op2=newitem&id=' . $row['itemid'] . '">'
 					. $edit . '</a>'
-					. ' - <a href="runmodule.php?module=inventory&op=editor&op2=delitem&id=' . $row['itemid'] . '"'
-					. ' onclick="return confirm(\'' . $conf . '\');">'
-					. $del . '</a>'
-					. ' - <a href="runmodule.php?module=inventory&op=editor&op2=takeitem&id=' . $row['itemid'] . '">'
-					. $take . '</a>'
+					. ' - ' . $action('runmodule.php?module=inventory&op=editor&op2=delitem&id=' . $row['itemid'], $del, $conf)
+					. ' - ' . $action('runmodule.php?module=inventory&op=editor&op2=takeitem&id=' . $row['itemid'], $take)
 					. ' - <a href="runmodule.php?module=inventory&op=editor&op2=giveitem&id=' . $row['itemid'] . '">'
 					. $give . '</a>]'
 					. '</td>'
@@ -265,7 +283,7 @@
 				output("`iThis item is unique, so the quantity is limited to 1.`i`n`n");
 			}
 
-			rawoutput("<form action='runmodule.php?module=inventory&op=editor&op2=giveitem2&id=$id' method='post'>");
+			rawoutput("<form action='runmodule.php?module=inventory&op=editor&op2=giveitem2&id=$id' method='post'>".$tokenfield);
 			output("Target account ID:`n");
 			rawoutput(" <input name='targetacctid' size='8'><br>");
 			output("Quantity:`n");
@@ -335,11 +353,11 @@
 			$yes = translate_inline("Yes");
 			$no = translate_inline("No");
 			if ($id != "") {
-				$sql = "SELECT * FROM ".db_prefix("itembuffs")." WHERE buffid = $id";
+				$sql = "SELECT * FROM ".db_prefix("itembuffs")." WHERE buffid = ".(int)$id;
 				$result = db_query($sql);
 				$buff = db_fetch_assoc($result);
 			}
-			rawoutput("<form action='runmodule.php?module=inventory&op=editor&op2=newbuff2&id=$id' method='post'>");
+			rawoutput("<form action='runmodule.php?module=inventory&op=editor&op2=newbuff2&id=$id' method='post'>".$tokenfield);
 			addnav("", "runmodule.php?module=inventory&op=editor&op2=newbuff2&id=$id");
 			rawoutput("<table border=0 cellpadding=1 cellspacing=5 cols=2 width=100%>");
 			rawoutput("<tr><td width=40%>");
@@ -487,7 +505,7 @@
 			break;
 		case "newbuff2":
 			$post = httpallpost();
-			$id = httpget('id');
+			$id = (int)httpget('id');
 			if (!$id) {
 				$sql = "INSERT INTO ".db_prefix("itembuffs")." (`lifetap`, `roundmsg`, `rounds`, `buffname`, `buffshortname`, `invulnerable`, `dmgmod`,	`badguydmgmod`,	`atkmod`, `badguyatkmod`, `defmod`,`badguydefmod`, `dmgshield`, `regen`, `minioncount`, `maxbadguydamage`, `minbadguydamage`, `maxgoodguydamage`, `mingoodguydamage`, `startmsg`, `wearoff`, `effectfailmsg`, `effectnodmgmsg`, `effectmsg`, `allowinpvp`, `allowintrain`, `survivenewday`) VALUES ('{$post['lifetap']}','{$post['roundmsg']}', '{$post['rounds']}', '{$post['buffname']}', '{$post['buffshortname']}', '{$post['invulnerable']}', '{$post['dmgmod']}', '{$post['badguydmgmod']}', '{$post['atkmod']}', '{$post['badguyatkmod']}', '{$post['defmod']}', '{$post['badguydefmod']}', '{$post['dmgshield']}', '{$post['regen']}', '{$post['minioncount']}', '{$post['maxbadguydamage']}', '{$post['minbadguydamage']}', '{$post['maxgoodguydamage']}', '{$post['mingoodguydamage']}','{$post['startmsg']}', '{$post['wearoff']}',  '{$post['effectfailmsg']}', '{$post['effectnodmgmsg']}', '{$post['effectmsg']}', '{$post['allowinpvp']}', '{$post['allowintrain']}', '{$post['survivenewday']}')";
 				db_query($sql);
@@ -537,7 +555,7 @@
 			$result = db_query($sql);
 			$edit   = translate_inline("Edit");
 			$del    = translate_inline("Delete");
-			$conf   = addslashes(translate_inline("Do you really want to delete this buff?"));
+			$conf   = translate_inline("Do you really want to delete this buff?");
 			rawoutput(
 				'<table id="inv-buffs-dt" class="dataTable" style="width:100%;">'
 				. '<thead><tr>'
@@ -558,8 +576,7 @@
 					. '<td style="white-space:nowrap;">'
 					. '[<a href="runmodule.php?module=inventory&op=editor&op2=newbuff&id=' . $row['buffid'] . '">'
 					. $edit . '</a>'
-					. ' - <a href="runmodule.php?module=inventory&op=editor&op2=delbuff&id=' . $row['buffid'] . '"'
-					. ' onclick="return confirm(\'' . $conf . '\');">' . $del . '</a>]'
+					. ' - ' . $action('runmodule.php?module=inventory&op=editor&op2=delbuff&id=' . $row['buffid'], $del, $conf) . ']'
 					. '</td>'
 					. '</tr>'
 				);
@@ -578,7 +595,7 @@
 });</script>');
 			break;
 		case "delbuff":
-			$id = httpget('id');
+			$id = (int)httpget('id');
 			$sql = "DELETE FROM ".db_prefix("itembuffs")." WHERE buffid = $id LIMIT 1";
 			$result = db_query($sql);
 			if (db_affected_rows($result)) output("Buff successfully deleted.`n`n");
