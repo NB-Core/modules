@@ -150,6 +150,8 @@ function playergames_setlastactive($number) {
 function playergames_clearup() {
 	$expiration=get_module_setting("expiration","playergames");
 	if ($expiration==0) return;
+	// Games opened before this column was filled count from now.
+	db_query("UPDATE ".db_prefix("playergames")." SET lastactive='".date("Y-m-d H:i:s")."' WHERE lastactive='1970-01-01 00:00:00' AND enddate='".DATETIME_DATEMAX."'");
 	$sql="SELECT * FROM ".db_prefix("playergames"). " WHERE lastactive<'".date("Y-m-d H:i:s",strtotime("-$expiration days"))."' AND enddate='".DATETIME_DATEMAX."'";
 	$result=db_query($sql);
 	require_once("lib/systemmail.php");

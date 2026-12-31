@@ -102,7 +102,7 @@
 			$totalcount = db_num_rows($result);
 			while ($row=db_fetch_assoc($result)){
 				$email_acc=$row['emailaddress'];
-				if (blocker_entry($email_acc)===$email_acc) {
+				if (strcasecmp(blocker_entry($email_acc),trim($email_acc))==0) {
 					continue; //already hashed and salted, or only a part of an address
 				} else {
 					//found one hit, now count up and convert if necessary
