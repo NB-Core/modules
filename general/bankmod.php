@@ -152,7 +152,7 @@ function bankmod_run(){
 		$gemsinbank+=$amount2;
 		set_module_pref("gemsinbank",$gemsinbank);
 		$session['user']['gems']=0;
-		output("`6Elessa records your deposit of `^%s `6gold and `^%s `6gems in her ledger. \"`3Thank you, `&%s`3.  You now have a total of `^%s`3 gold and `^%s`3gems in the bank.`6\"",number_format($amount,0,$point,$sep),number_format($amount2,0,$point,$sep),$session['user']['name'], abs($session['user']['goldinbank']), abs(get_module_pref("gemsinbank"),0,$point,$sep));
+		output("`6Elessa records your deposit of `^%s `6gold and `^%s `6gems in her ledger. \"`3Thank you, `&%s`3.  You now have a total of `^%s`3 gold and `^%s`3gems in the bank.`6\"",number_format($amount,0,$point,$sep),number_format($amount2,0,$point,$sep),$session['user']['name'], number_format(abs($session['user']['goldinbank']),0,$point,$sep), number_format(abs(get_module_pref("gemsinbank")),0,$point,$sep));
 		if ($gemsinbank>get_module_setting("maxgems")){
 			output("`n`nElessa glances at her ledger again before closing it and seems to notice something, looking up she says \"`3You know that our bank can only store `^%s`3 gems for you safely, we are not responsible for any gems that are lost or damaged if you deposit too many.\"",number_format(get_module_setting("maxgems"),0,$point,$sep));
 		}

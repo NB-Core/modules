@@ -60,7 +60,7 @@ function madmax_run(){
 	require_once("./modules/playergames/func.php");
 	require_once("./modules/playergames/madmax_func.php");
 	playernav();
-	$number=httpget('number');
+	$number=(int)httpget('number');
 	$length=get_module_setting("maxpoints");
 	$op=httpget('op');
 	switch($op) {
@@ -268,6 +268,7 @@ function madmax_run(){
 				}
 				blockplayernav();					
 				if ($counter==1) {
+					$prevplayer=previousplayer($number);
 					$msg=array("`%You have won game number %s!`n%s accepted your roll as Mad Max (You rolled %s)!",$number,$session['user']['acctid'],$last['roll']);
 					$subject=array("You have won the game!");
 					require_once("./lib/systemmail.php");
@@ -304,6 +305,7 @@ function madmax_run(){
 					}
 					blockplayernav();					
 					if ($counter==1) {
+						$prevplayer=previousplayer($number);
 						$msg=array("`%You have won game number %s!`n%s did not believe you, but you were right(You rolled %s)!",$number,$session['user']['acctid'],$last['roll']);
 						$subject=array("You have won the game!");
 						require_once("./lib/systemmail.php");

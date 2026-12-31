@@ -13,9 +13,9 @@
 		if (httpget('sub') == "save") {
 			// Save module prefs
 			$post = httpallpost();
-			reset($post);
+			unset($post['form_csrf_token']); // not a preference
 			foreach ($post as $key => $val) {
-				set_module_objpref("dwellingtypes", $typeid, $key, $val, $mdule);
+				set_module_objpref("dwellingtypes", $typeid, $key, stripslashes((string) $val), $mdule);
 			}
 			output("`^Saved!`0`n");
 		}

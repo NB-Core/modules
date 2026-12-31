@@ -94,7 +94,7 @@ function thieves_jewels(){
 
 	$countjewel = get_module_pref("totalheld","jeweler");
 	$losechance = 25 - (e_rand(1,5) * $countjewel);
-	if ($countjewel == 0) $losechance == -1;
+	if ($countjewel == 0) $losechance = -1; // nothing to lose
 	$odds = e_rand(1,20);
 	$selectjewel = "";
 	if ($losechance >= $odds) {

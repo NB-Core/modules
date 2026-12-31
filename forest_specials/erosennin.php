@@ -90,6 +90,7 @@ function erosennin_runevent($type,$link) {
 						     ));
 				$session['user']['specialinc'] = "";
 				forest(true);
+				break;
 			}
 			output("In fact, you find a nice hole to peek through.");						output(" You take a good look... and well.. what nice bodies... rrrr....");
 			output(" fresh, young females... ready to be gazed at...");

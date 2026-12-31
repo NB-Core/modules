@@ -42,14 +42,15 @@
 		case "addsave":
 		
 			$email=rawurldecode(httppost('email'));
-			$email=hash('sha512',$email.get_module_setting('email_hash_salt','charrestore')); //salt and hash
+			$email=blocker_entry($email); // a full address is salted and hashed
 			// Bound as it was stored before (httppost() already adds slashes; the old
 			// extra addslashes() only undid itself in the SQL string).
 			$reason=(string)httppost('reason');
 			$affected=\Lotgd\MySQL\Database::getDoctrineConnection()->executeStatement(
-				"INSERT INTO ".$table_emails." (emailaddress,reason) VALUES (:email,:reason)",
+				"INSERT IGNORE INTO ".$table_emails." (emailaddress,reason) VALUES (:email,:reason)",
 				array('email'=>$email,'reason'=>$reason)
 			);
+			invalidatedatacache("blocker_blockedmails");
 			if ($affected>0) {
 				output("%s inserted...`n`n",$email);
 			} else {
@@ -58,18 +59,17 @@
 			break;
 	
 		case "delsave":
-			// The list links to the stored (already salted and hashed) address; hashing
-			// it again never matched a row. A plain address is still hashed.
-			$email=rawurldecode((string)httpget('email'));
-			if (!preg_match('/^[0-9a-f]{128}$/', $email)) {
-				$email=hash('sha512',$email.get_module_setting('email_hash_salt','charrestore')); //salt and hash
-			}
+			// The list links to the entry as it is stored, hashed or not.
+			$email=stripslashes((string)httpget('email'));
 			$reason=(string)httppost('reason');
 
 			if (httppost('delete')) {
-				$sql="DELETE FROM ".$table_emails." WHERE emailaddress='$email'";
-				$result=db_query($sql);
-				if (db_affected_rows($result)>0) {
+				$affected=\Lotgd\MySQL\Database::getDoctrineConnection()->executeStatement(
+					"DELETE FROM ".$table_emails." WHERE emailaddress=:email",
+					array('email'=>$email)
+				);
+				invalidatedatacache("blocker_blockedmails");
+				if ($affected>0) {
 					output("%s removed...`n`n",$email);
 				} else {
 					output("`\$Error for %s, no row affected!",$email);
@@ -102,21 +102,26 @@
 			$totalcount = db_num_rows($result);
 			while ($row=db_fetch_assoc($result)){
 				$email_acc=$row['emailaddress'];
-				if (strlen($email_acc)==strlen(hash('sha512','test'.get_module_setting('email_hash_salt','charrestore'))) && strpos($email_acc,'@')===false) {
-					continue; //already hashed and salted or superlong email
+				if (blocker_entry($email_acc)===$email_acc) {
+					continue; //already hashed and salted, or only a part of an address
 				} else {
 					//found one hit, now count up and convert if necessary
 					if ($convert==1) {
 						//convert this one
-						$hashed_mail=hash('sha512',$email_acc.get_module_setting('email_hash_salt','charrestore'));
-						$sql2 = "UPDATE ".$table_emails." SET emailaddress='".$hashed_mail."' WHERE emailaddress='".$email_acc."';";
-						$result2 = db_query($sql2);
+						$conn=\Lotgd\MySQL\Database::getDoctrineConnection();
+						$conn->executeStatement(
+							"UPDATE IGNORE ".$table_emails." SET emailaddress=:hash WHERE emailaddress=:email",
+							array('hash'=>blocker_entry($email_acc),'email'=>$email_acc)
+						);
+						// Left over only when the hashed entry exists already.
+						$conn->executeStatement("DELETE FROM ".$table_emails." WHERE emailaddress=:email",array('email'=>$email_acc));
 					}
 					$count++;
 				}
 			}
 
 			if ($convert==1) {
+				invalidatedatacache("blocker_blockedmails");
 				output("`q%s Chars saved in total. `n`x%s Chars have been converted.`n`n",$totalcount,$count);
 			} else {
 				output("`q%s Chars saved in total. `n`2%s Chars have `\$NO SALTED PASSWORD HASH`2 and should be converted now.`n`n",$totalcount,$count);
@@ -142,7 +147,7 @@
 			rawoutput("<form action='runmodule.php?module=blocker&subop=addsave' method='POST'>");
 			addnav("","runmodule.php?module=blocker&subop=addsave");
 			$data = array(
-				"email"=>"Emailaddress to block,text",
+				"email"=>"Emailaddress or part of one (gmail.com) to block,text",
 				"reason"=>"Reason,textarea"
 				);
 			$current = array(

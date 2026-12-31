@@ -190,7 +190,7 @@ function treasure_runevent($type,$link) {
 					$session['user']['hitpoints']=0;
 					addnav("Daily News","news.php");
 				break;
-				case "grey":
+				case "gray":
 					output("`n`nYou open the chest, and look deep inside, and you see something shinning at the bottom");
 					$talismannum=e_rand(1,2);
 					if ($talismannum==1){
@@ -208,8 +208,10 @@ function treasure_runevent($type,$link) {
 					{
 						case "1": case "2": case "3":
 							$nugget="Gold Nugget(Sm)";
+						break;
 						case "4":
 							$nugget="Gold Nugget(Md)";
+						break;
 						case "5":
 							$nugget="Gold Nugget(Lg)";
 					}

@@ -55,7 +55,7 @@ function rp_lastcomment_dohook($hookname, $args) {
 		$hour = 60*60;
 		$min = 60;
 		output("`n`\$Last RP village comments:`n");
-		$new_out = array();
+		$newout = array();
 		foreach($vloc as $loc=>$val) {
 			//debug($loc." - ".$session['user']['location']." -- ".$val);
 			$sql = "SELECT b.*, a.name from ".db_prefix('commentary')." as b left join ".db_prefix('accounts')." as a on b.author=a.acctid WHERE section='$val' ORDER BY b.commentid DESC LIMIT 1";

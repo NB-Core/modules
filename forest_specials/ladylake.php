@@ -233,6 +233,7 @@ function ladylake_runevent($type)
 					case 3:
 						if (!is_module_active('thieves')) {
 							output("Nothing happens except for a slight breeze coming through the meadows...`n`n");
+							$session['user']['specialinc']="";
 							break;
 						}
 						output("`3As you stare at the ripples, hoping to have pleased the `2Lady of the Lake`3, ");

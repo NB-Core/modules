@@ -4,20 +4,21 @@ $ref = httpget('ref');
 $page = httpget('page');
 $currentPage = max(1, (int) $page);
 $order = httpget('order');
-$showonly = httpget('showonly');
+$showonly = preg_replace('/[^A-Za-z0-9_-]/', '', (string) httpget('showonly'));
 $ownerid = httpget('ownerid');
+$ownerid = ctype_digit((string) $ownerid) ? (int) $ownerid : '';
 if($op!="new")	addnav("Add a New Dwelling","runmodule.php?module=dwellingseditor&op=new");
 
 $dwellsperpage = get_module_setting("listnum","dwellings");
 
 $search = "";
 $limit = "";
-if($order == "") $order="desc";
-if($sortby == "") $sortby="dwid";
+if($order != "asc") $order="desc";
+if(!in_array($sortby, array("dwid","name","ownerid","type","location","status"), true)) $sortby="dwid";
 
 $onlyshow = "";
 if($showonly!="") $onlyshow = " WHERE type='".$showonly."'";
-if($showonly == "location") $onlyshow=" WHERE location='".$session['user']['location']."'";
+if($showonly == "location") $onlyshow=" WHERE location='".addslashes($session['user']['location'])."'";
 if($ownerid!="" && $showonly!=""){
 	$onlyshow = $onlyshow." and ownerid=".$ownerid."";
 }elseif($ownerid!=""){

@@ -14,7 +14,7 @@ function marriage_install() {
 	$class=new marriage;
 	$class->install();
 	unset($class);
-	return;
+	return true;
 }
 
 function marriage_uninstall() {
@@ -70,7 +70,7 @@ class marriage implements module_base {
 			"download"=>"",
 			"settings"=>array(
 				"Flirt Settings, title",
-				"maxflirts"=>"Maximum number of flirts per day,range,0,50,1|0",
+				"maxflirts"=>"Maximum number of flirts per day (0 = no flirting),range,0,50,1|5",
 				"Marriage Settings,title",
 				"m_pointsneeded"=>"Average points needed to get engaged?,range,0,11|8",
 				"m_minflirts"=>"Minimum flirts needed to get engaged?,range,1,12|5",
@@ -681,7 +681,13 @@ class marriage implements module_base {
 				if (httppost('send')) {
 					$ring=(int)httppost('ring');
 					$target=(int)httppost('target');
+					// The form is posted long after the ring was examined, and by the browser.
+					if (!isset($rings[$ring],$ringcosts[$ring]) || $target<=0) break;
 					list($gems,$gold)=explode("|",$ringcosts[$ring]);
+					if ($gems>$session['user']['gems'] || $gold>$session['user']['gold']) {
+						output("You do not have enough gold or gems for it.`n");
+						break;
+					}
 					output("`xYou have bought the %s`x...and your proposal has been sent!`n`n",$rings[$ring]);
 					$session['user']['gold']-=$gold;
 					$session['user']['gems']-=$gems;
@@ -814,7 +820,7 @@ class marriage implements module_base {
 				set_module_pref('marry',0,'marriage');
 				set_module_pref('marry',0,'marriage',$target);
 				
-				systemmail($fiancee,array("`)Second Thoughts..."),array("`RYour wedding offer to %s`R was rejected - for now? Please make sure you both are ready for this.`n`nRegards, %s",$session['user']['name'],$this->chapelwatcher));
+				systemmail($target,array("`)Second Thoughts..."),array("`RYour wedding offer to %s`R was rejected - for now? Please make sure you both are ready for this.`n`nRegards, %s",$session['user']['name'],$this->chapelwatcher));
 				
 				break;
 		

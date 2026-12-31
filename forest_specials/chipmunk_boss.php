@@ -4,7 +4,7 @@ function chipmunk_boss_getmoduleinfo() {
 	$info = array(
 		"name"=>"Chipmunk Boos",
 		"author"=>"`LShinobiIceSlayer`~, based on work by, `2Oliver Brendel",
-		"version"=>"1.0",
+		"version"=>"1.1",
 		"category"=>"Forest Specials",
 		"download"=>"",
 		"requires"=>array(
@@ -43,6 +43,8 @@ function chipmunk_boss_dohook($hookname,$args) {
 				if ($hookname!='index') output_notl("`c");
 				output("`n`qThe following have lost the most gold to the dreaded `gC`lhipmunk`q army!`n");
 				$i=0;
+				$rows=array();
+				$rounding=0;
 				while($row = db_fetch_assoc($result)) {
 					$rows[]=$row;
 					$rounding=-(strlen($row['value'])-2); //round two spaces after the smallest number
@@ -91,9 +93,9 @@ function chipmunk_boss_runevent($type,$link) {
 	case "leave":
 		output("`qYou decide not to risk it, so you carefully slip away through some bushes.`n`n");
 		$caught=e_rand(1,3);
-		if($caught=2&&$session['user']['gold']>0){
-			$gold=number_format(min(e_rand(94,104),e_rand(1,$session['user']['gold'])),0);			
-			output("`qYou suddenly feel a pull and before you realize another `gC`lhipmunk`q rallies out of your pocket with `^%s gold`q in its paws!`0`n`n", $gold);
+		if($caught==2&&$session['user']['gold']>0){
+			$gold=min(e_rand(94,104),e_rand(1,$session['user']['gold']));
+			output("`qYou suddenly feel a pull and before you realize another `gC`lhipmunk`q rallies out of your pocket with `^%s gold`q in its paws!`0`n`n", number_format($gold));
 			$session['user']['gold']-=$gold;
 			increment_module_pref("goldstolen",$gold,"chipmunks");
 		}
@@ -122,27 +124,28 @@ function chipmunk_boss_runevent($type,$link) {
 				$sql = "SELECT a.name, m.value, a.acctid FROM " . db_prefix("accounts") . " AS a, " . db_prefix("module_userprefs") . " AS m WHERE m.modulename = 'chipmunks' AND m.setting = 'goldstolen' AND m.value > 0 AND m.userid = a.acctid ORDER by rand(".e_rand().") LIMIT 1";
 				$result=db_query($sql);
 				$row = db_fetch_assoc($result);
-				$person = $row['name'];
-				$gold = ceil($row['value']/100); // not the entire value, there is a lot of gold in there...
-				$acctid = $row['acctid'];
+				// Nobody may have been robbed yet.
+				$gold = $row ? (int)ceil($row['value']/100) : 0; // not the entire value, there is a lot of gold in there...
 				
 				$session['user']['gold']+=$gold;
 //				set_module_pref("goldstolen",$row['value']-$gold,"chipmunks",$acctid);				
 				
-				$gems=e_rand(-2,4);
+				$gems=max(0,e_rand(-2,4));
 				if ($gems>0){
 					$session['user']['gems']+=$gems;
 				}
 				debuglog("attained $gold gold and $gems gems for slaying the Chipmunk Boss!");
-				output("`n`n`^As you sort through your spoils, you find a Ninja Info card of `@%s `^suggesting these were once their belongings.",$person);
+				if ($row) output("`n`n`^As you sort through your spoils, you find a Ninja Info card of `@%s `^suggesting these were once their belongings.",$row['name']);
 				output("`n`n`^Spoils:`n");				
 				output("`^Gold: `@%s`n",$gold);
 				if ($gems>0){
 					output("`^Gems: `@%s`n",$gems);
 				}
 				output("`n`qAs you attempt to scoop up some more of the vast treasures, a deep rumbling from your fallen foe makes you run away screaming.");
+				$session['user']['specialinc'] = "";
+				$session['user']['badguy']="";
 			}elseif($defeat){
-				$exp = round($session['user']['experience']*get_module_setting("exp-loss"));
+				$exp = round($session['user']['experience']*get_module_setting("exp-lose"));
 				$gold=$session['user']['gold'];
 				increment_module_pref('goldstolen',$gold,'chipmunks');
 				$session['user']['alive']=false;
@@ -160,7 +163,6 @@ function chipmunk_boss_runevent($type,$link) {
 				$badguy=array();
 				$session['user']['badguy']="";
 			}else{
-				$script = "runmodule.php?module=chipmunk_boss&op=fight";
 				require_once("lib/fightnav.php");
 				$allow = true;
 				fightnav($allow,false);

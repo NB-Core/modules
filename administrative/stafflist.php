@@ -72,6 +72,8 @@ function stafflist_dohook($hookname, $args){
 			// Invalidate the staff list when someone on staff logs in or out
 			if (get_module_pref("rank")) {
 				invalidatedatacache("stafflist");
+				invalidatedatacache("stafflist-translators");
+				invalidatedatacache("stafflist-inactives");
 			}
 			break;
 

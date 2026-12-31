@@ -25,13 +25,13 @@
 	}elseif(get_module_setting("delete","dwellings")==1){//abandon it
 		dwellings_abandonforowner($oldacctid,$dwid);
 	}elseif(get_module_setting("delete","dwellings")==2){//give to first keyholder (with alternatives if null)
-		$sql = "SELECT dwid,location,type FROM ".db_prefix("dwellings")." WHERE ownerid=$oldacctid";
+		$sql = "SELECT dwid,name,location,type FROM ".db_prefix("dwellings")." WHERE ownerid=$oldacctid";
 		$result = db_query($sql) or die(db_error(LINK));	
 		while ($row = db_fetch_assoc($result)) { 
-			$sql2 = "SELECT keyowner FROM ".db_prefix("dwellingkeys")." WHERE dwid='{$row['dwid']} AND dwidowner=$oldacctid AND keyowner != $oldacctid ORDER BY keyid DESC LIMIT 1";
+			$sql2 = "SELECT keyowner FROM ".db_prefix("dwellingkeys")." WHERE dwid={$row['dwid']} AND keyowner > 0 AND dwidowner=$oldacctid AND keyowner != $oldacctid ORDER BY keyid DESC LIMIT 1";
 			$result2 = db_query($sql2) or die(db_error(LINK));
 			$row2 = db_fetch_assoc($result2);
-			if($row2['keyowner']==0 && !isset($row2['keyowner'])){
+			if(empty($row2['keyowner'])){
 				if(get_module_setting("delete2")==0) //delete it as a second option
 					dwellings_deleteforowner($oldacctid,$row['dwid']);
 				else //abandon as a second option
@@ -48,7 +48,7 @@
 	}elseif(get_module_setting("delete","dwellings")==3){//give to partner (with alternatives if null)
 		$accounts = db_prefix("accounts");
 		$dwellings = db_prefix("dwellings");
-		$sql = "SELECT $accounts.marriedto AS marriedto, $dwellings.dwid AS dwid FROM $accounts INNER JOIN $dwellings ON $dwellings.ownerid = $accounts.acctid WHERE acctid=$oldacctid";
+		$sql = "SELECT $accounts.marriedto AS marriedto, $dwellings.dwid AS dwid, $dwellings.name AS name, $dwellings.type AS type, $dwellings.location AS location FROM $accounts INNER JOIN $dwellings ON $dwellings.ownerid = $accounts.acctid WHERE acctid=$oldacctid";
 		$result = db_query($sql) or die(db_error(LINK));	 
 		while ($row = db_fetch_assoc($result)){
 			if ($row['marriedto']!=0 && $row['marriedto']!=INT_MAX) {//give to partner
@@ -56,7 +56,7 @@
 				$mailmessage = array($msg, $oldowner, $row['type'],	$row['location'], $row['name']);
 				require_once("lib/systemmail.php");
 				systemmail($row['marriedto'], array("`2You own a %s`2", $row['type']), $mailmessage);
-				$sql = "UPDATE ".db_prefix("dwellings")." SET ownerid = ".$row['marriedto']." WHERE dwid=".$row2['dwid']."";
+				$sql = "UPDATE ".db_prefix("dwellings")." SET ownerid = ".$row['marriedto']." WHERE dwid=".$row['dwid'];
 				db_query($sql);
 			} else{
 				if(!get_module_setting("delete2")) //delete it as a second option

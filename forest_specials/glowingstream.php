@@ -12,7 +12,6 @@ function glowingstream_getmoduleinfo(){
 	);
 	return $info;
 }
-debug("glowingstream");
 function glowingstream_install(){
 	module_addeventhook("forest", "return 100;");
 	module_addeventhook("travel", "return 100;");

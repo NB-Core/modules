@@ -35,12 +35,12 @@ function getnames($nameplayers) {
 }
 
 function endgame($number) {
-	$sql="UPDATE ".db_prefix("playergames")." set enddate='".date("Y-m-d H:i:s", time())."' WHERE number=".$number;
+	$sql="UPDATE ".db_prefix("playergames")." set enddate='".date("Y-m-d H:i:s", time())."' WHERE number=".(int)$number;
 	$result=db_query($sql);
 }
 
 function getdata($number) {
-	$sql="SELECT gamedata FROM ".db_prefix("playergames")." WHERE number=".$number;
+	$sql="SELECT gamedata FROM ".db_prefix("playergames")." WHERE number=".(int)$number;
 	$result=db_query($sql);
 	if (db_num_rows($result)!=1) {
 		output("An error happened while getting the gamedata.");
@@ -52,7 +52,7 @@ function getdata($number) {
 }
 
 function getalldata($number,$back=false) {
-	$sql="SELECT * FROM ".db_prefix("playergames")." WHERE number=".$number;
+	$sql="SELECT * FROM ".db_prefix("playergames")." WHERE number=".(int)$number;
 	$result=db_query($sql);
 	if (db_num_rows($result)!=1) {
 		output("An error happened while getting the gamedata.");
@@ -64,7 +64,7 @@ function getalldata($number,$back=false) {
 }
 
 function getgamename($number) {
-	$sql="SELECT gamename FROM ".db_prefix("playergames")." WHERE number=".$number;
+	$sql="SELECT gamename FROM ".db_prefix("playergames")." WHERE number=".(int)$number;
 	$result=db_query($sql);
 	if (db_num_rows($result)!=1) {
 		output("An error happened while getting the gamedata.");
@@ -76,7 +76,7 @@ function getgamename($number) {
 }
 
 function nextplayer($number) {
-	$sql="SELECT playerone,nextturn,players FROM ".db_prefix("playergames")." WHERE number=".$number;
+	$sql="SELECT playerone,nextturn,players FROM ".db_prefix("playergames")." WHERE number=".(int)$number;
 	$result=db_query($sql);
 	$row=db_fetch_assoc($result);
 	$players=explode(",",$row['players']);
@@ -91,7 +91,7 @@ function nextplayer($number) {
 }
 
 function previousplayer($number) {
-	$sql="SELECT playerone,nextturn,players FROM ".db_prefix("playergames")." WHERE number=".$number;
+	$sql="SELECT playerone,nextturn,players FROM ".db_prefix("playergames")." WHERE number=".(int)$number;
 	$result=db_query($sql);
 	$row=db_fetch_assoc($result);
 	$players=explode(",",$row['players']);
@@ -107,7 +107,7 @@ function previousplayer($number) {
 
 function nextturn($number,$id=false) {
 	if (!$id) $id=nextplayer($number);
-	$sql="UPDATE ".db_prefix("playergames")." SET nextturn=".$id." WHERE number=".$number;
+	$sql="UPDATE ".db_prefix("playergames")." SET nextturn=".(int)$id." WHERE number=".(int)$number;
 	$result=db_query($sql);
 	$msgtext=array("The game %s with the number %s awaits your move.",getgamename($number),$number);
 	require_once("./lib/systemmail.php");
@@ -134,7 +134,7 @@ function setdata($number,$gamedata) {
 function gamecount($gamename=false) {
 	$sql="SELECT count(number) as counter FROM ".db_prefix("playergames")." WHERE enddate='".DATETIME_DATEMAX."'";
 	if ($gamename) {
-		$sql.=" WHERE modulename=".$gamename;
+		$sql.=" AND module='".addslashes($gamename)."'";
 	}
 	$result=db_query($sql);
 	$row=db_fetch_assoc($result);
@@ -142,7 +142,7 @@ function gamecount($gamename=false) {
 }
 
 function playergames_setlastactive($number) {
-	$sql="UPDATE ".db_prefix('playergames')." SET lastactive='".date("Y-m-d H:i:s", time())."'";
+	$sql="UPDATE ".db_prefix('playergames')." SET lastactive='".date("Y-m-d H:i:s", time())."' WHERE number=".(int)$number;
 	$result=db_query($sql);
 	return $result;
 }

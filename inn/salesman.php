@@ -71,6 +71,7 @@ function salesman_seentest(){
 function salesman_install(){
 	module_addeventhook("inn", "require_once(\"modules/salesman.php\"); return salesman_seentest();");	
 	module_addhook("newday");
+	return true;
 }
 
 function salesman_uninstall(){

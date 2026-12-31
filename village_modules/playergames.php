@@ -79,7 +79,6 @@ function playergames_run(){
 	$op = httpget('op');
 	$mode=httpget('mode');
 	$ownername=get_module_setting("owner");
-	$ownergender=get_module_setting("ownergender");
 	$cost=get_module_setting("generalcost");
 	$link="runmodule.php?module=playergames";
 	require_once("./modules/playergames/func.php");
@@ -150,7 +149,7 @@ function playergames_run(){
 			$maxgames=get_module_setting("maxgames");
 			$games=getgames();
 			$gamecount=gamecount();
-			$title=translate_inline(get_module_setting("ownergender")?"master":"mistress");
+			$title=translate_inline(get_module_setting("genderowner")?"mistress":"master");
 			output("`^You enter a vast hall teeming with people.");
 			output_notl("`n`n");
 			output("In the middle of the room stands a big statue of `%%s`^, the grand %s of this parlor.",$ownername,$title);
@@ -165,7 +164,7 @@ function playergames_run(){
 			if (!$games) {
 				output("Oh my, sorry, but currently we don't offer any games. Please come again later.");
 				break;
-			} elseif (get_module_setting("maxgames")<=$gamecount) {
+			} elseif ($maxgames>0 && $maxgames<=$gamecount) {
 				output("Oh my, sorry, but all the %s game tables are full. Please come again later.",$maxgames);
 				break;
 			}

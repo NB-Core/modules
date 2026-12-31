@@ -227,7 +227,11 @@ function mailarchive_run(){
 				output_notl("`n<img src='images/lscroll.GIF' width='182' height='11' alt='' align='center'>`n",true);
 				$del = translate_inline("Delete");
 				rawoutput("<table width='50%' border='0' cellpadding='0' cellspacing='5'><tr>");
-				if (get_module_setting('allowdelete')) rawoutput("<td><a href='runmodule.php?module=mailarchive&op=delown&id={$row['messageid']}&rec={$row['acctid']}' class='motd'>$del</a></td>");
+				if (get_module_setting('allowdelete')) {
+					$delurl="runmodule.php?module=mailarchive&subop=delown&id={$row['messageid']}&rec={$row['acctid']}";
+					if (method_exists(\Lotgd\Forms::class, 'postButton')) rawoutput("<td>".\Lotgd\Forms::postButton($delurl,$del)."</td>");
+						else rawoutput("<td><a href='$delurl' class='motd'>$del</a></td>");
+				}
 				rawoutput("</tr><tr>");
 				addnav("","runmodule.php?module=mailarchive&subop=delown&id={$row['messageid']}&rec={$row['acctid']}");
                                 $pid = (int) ($conn->executeQuery(
@@ -333,6 +337,11 @@ function mailarchive_run(){
                                         }
                                         break;
                                 case "delown":
+                                        if (!get_module_setting('allowdelete')) break;
+                                        if (method_exists(\Lotgd\Forms::class, 'postButton') && \Lotgd\Forms::isUnverifiedRequest()) {
+                                                output("`n`4Nothing was changed: please use the button on the message.`0`n");
+                                                break;
+                                        }
                                         $messageId = (int) $id;
                                         $affected = $conn->executeStatement(
                                                 "DELETE FROM {$ptable} WHERE msgto = :acctid AND messageid = :messageid",

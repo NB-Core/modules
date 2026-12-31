@@ -36,9 +36,8 @@ function circulum_prefreset_dohook($hookname, $args) {
 	switch($hookname) {
 		case "circulum-moduleprefs":
 			$set=get_module_setting('reset');
-			if ($set=='') break;
-			$settings=explode(",",$set);
-			foreach ($settings as $modulename) {
+			// An empty list must not skip the inventory and the mount below.
+			foreach (array_filter(array_map('trim',explode(",",(string)$set))) as $modulename) {
 				$args[]=$modulename;
 			}
 			if (get_module_setting('inventoryreset')) {

@@ -5,7 +5,7 @@
 function halloween_getmoduleinfo(){
 	$info = array(
 		"name"=>"`qHallo`Qween `~Surprise`0 (timelocked)",
-		"version"=>"1.1",
+		"version"=>"1.2",
 		"author"=>"`2Oliver Brendel",
 		"category"=>"Holidays|Halloween",
 		"settings" =>
@@ -129,7 +129,7 @@ function halloween_dohook($hookname,$args){
 				$sql = "UPDATE " . db_prefix("accounts") . " SET pvpflag='".DATETIME_DATEMIN."' WHERE acctid={$row['acctid']}";
 				db_query($sql);
 				$row['creaturelevel']=$session['user']['level'];
-				$row['acctid']=7; //let the original player live
+				$row['acctid']=0; //no player: the original one lives, and nobody else pays or earns
 				$row['creaturehealth']=round($session['user']['hitpoints']*e_rand(100,200)/100,0);
 				$row['creatureattack']=round($session['user']['attack']*e_rand(75,200)/100,0);
 				$row['creaturedefense']=$session['user']['defense'];

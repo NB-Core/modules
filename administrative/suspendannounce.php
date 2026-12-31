@@ -45,15 +45,9 @@ function suspendannounce_dohook($hookname,$args){
 			output("The server will be suspended for maintenance shortly, please log out immediately at a location you prefer.");
 			output_notl("`nReason: %s",$reason);
 			rawoutput("</$ha>");
-			//users get sent to the village or shades depending on their alive
-			//status if they try to navigate.
-			//This is actually a bug, but I haven't bothered to track it down,
-			//and it seems somewhat reasonable given we warn them that it is
-			//coming with a MOTD.
-			if ($session['user']['loggedin']) {
+			if (!empty($session['user']['loggedin']) && $session['user']['superuser']&(SU_MANAGE_MODULES|SU_MEGAUSER)) {
 				output("`\$This means YOU.");
 				output("Get your upgrades done and deactivate the server suspension module you fool!`n`n");
-				output("Users who attempt to navigate during the outtage will be returned to the village or shades, depending on their alive status.`n`n");
 			}
 		}else{
 			output_notl("`\$");
