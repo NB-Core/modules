@@ -368,8 +368,8 @@ Below is a short description for every module. Some modules rely on others; depe
 - **specialtysystem_genjutsu** – Genjutsu (illusion) specialty (requires `specialtysystem`).
 - **specialtysystem_ice** – Hyouton (ice) specialty, from 8 dragon kills with intelligence and strength 12 and constitution 16 (requires `specialtysystem`).
 - **specialtysystem_lightning** – Raiton (lightning) specialty, from 9 dragon kills (requires `specialtysystem`).
-- **specialtysystem_medical** – medical ninjutsu specialty, with intelligence 14 and wisdom 12 (requires `specialtysystem`).
-- **specialtysystem_sand** – Suna (sand) specialty, with constitution 16 (requires `specialtysystem`).
+- **specialtysystem_medical** – medical ninjutsu specialty, from 4 dragon kills with intelligence 14 and wisdom 12 (requires `specialtysystem`).
+- **specialtysystem_sand** – Suna (sand) specialty, from 6 dragon kills with constitution 16 (requires `specialtysystem`).
 - **specialtysystem_water** – Suiton (water) specialty, from 1 dragon kill with intelligence 11 (requires `specialtysystem`).
 - **specialtysystem_wind** – Fuuton (wind) specialty, from 12 dragon kills with intelligence 14, wisdom 12 and dexterity 15 (requires `specialtysystem`).
 - **translationwizard** – translation management wizard for text output (scan modules for untranslated texts, edit, search and replace translations).
